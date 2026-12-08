@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>יומן אימונים</title>
+<meta name="apple-mobile-web-app-title" content="אימונים">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0F1216">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one phone-width column; scrolling main area, 5-tab bar, rest page and sheets layered above. */
+:root{--bg:#F3F4F6;--sf:#FFFFFF;--sf2:#EEF0F3;--ln:#DDE0E6;--ink:#15181D;--mu:#5B6573;--ac:#C73A12;--acink:#FFFFFF;--acs:#FDE9E2;--ok:#11804D;--oks:#DDF3E8;--bl:#1F63C2;--bls:#E1ECFB;--bad:#B42318;--f:'Heebo',system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0F1216;--sf:#171B21;--sf2:#1E232B;--ln:#2A313B;--ink:#F2F4F7;--mu:#9AA3B0;--ac:#FF6A3D;--acink:#1A0B05;--acs:#33201A;--ok:#3ECF8E;--oks:#15332A;--bl:#6AA9FF;--bls:#16253A;--bad:#FF8A8A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1216;--sf:#171B21;--sf2:#1E232B;--ln:#2A313B;--ink:#F2F4F7;--mu:#9AA3B0;--ac:#FF6A3D;--acink:#1A0B05;--acs:#33201A;--ok:#3ECF8E;--oks:#15332A;--bl:#6AA9FF;--bls:#16253A;--bad:#FF8A8A;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea,select{font-family:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;height:100%;padding-top:env(safe-area-inset-top);display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg)}
+.main{flex:1;min-height:0;overflow-y:auto;padding:16px 16px 28px;display:flex;flex-direction:column;gap:12px}
+nav{flex:none;height:68px;padding-bottom:env(safe-area-inset-bottom);box-sizing:content-box;border-top:1px solid var(--ln);background:var(--sf);display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mu);font-size:12px;font-weight:500}
+nav button.on{color:var(--ac);font-weight:700}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:14px}
+.h1{font-size:26px;font-weight:800;line-height:1.15}
+.h2{font-size:17px;font-weight:800}
+.mu{color:var(--mu)}.sm{font-size:13px}.xs{font-size:12px}.b{font-weight:700}
+.row{display:flex;align-items:center;gap:8px}.sp{justify-content:space-between}.wr{flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:8px}.g4{gap:4px}.g12{gap:12px}.fl{flex:1;min-width:0}
+.chip{display:inline-flex;align-items:center;font-size:12px;border-radius:999px;padding:2px 9px;background:var(--sf2);color:var(--mu);white-space:nowrap}
+.chip.p{background:var(--acs);color:var(--ac);font-weight:700}.chip.ok{background:var(--oks);color:var(--ok);font-weight:700}.chip.bl{background:var(--bls);color:var(--bl);font-weight:700}
+.btn{height:48px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:15px;font-weight:700;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--acink);font-size:17px;font-weight:800;height:56px;border-radius:16px}
+.btn.s{height:44px;font-size:13px;padding:0 12px;border-radius:12px;background:var(--sf2)}
+.btn.bad{color:var(--bad);border-color:var(--bad);background:transparent}
+.btn:disabled{opacity:.45}
+.ib{width:44px;height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--mu)}
+.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:grid;gap:4px;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:4px}
+.seg button{height:40px;border-radius:10px;color:var(--mu);font-size:14px;font-weight:500}
+.seg button.on{background:var(--ac);color:var(--acink);font-weight:800}
+.pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;font-size:13px;border-radius:999px;padding:6px 14px;background:var(--sf);border:1px solid var(--ln);color:var(--mu);white-space:nowrap}
+.pill.on{background:var(--ac);border-color:var(--ac);color:var(--acink);font-weight:800}
+.fld{height:48px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:16px;font-weight:700;padding:0 14px;width:100%}
+textarea.fld{height:auto;min-height:72px;padding:12px 14px;line-height:1.4;font-weight:500;resize:vertical}
+.lbl{font-size:13px;color:var(--mu);margin-bottom:6px;display:block}
+.sets{display:grid;grid-template-columns:26px 54px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center}
+.sets .h{font-size:12px;color:var(--mu);text-align:center}
+.sets .n{font-size:15px;font-weight:700;color:var(--mu);text-align:center}
+.sets .n.w{color:var(--bl);font-weight:800}.sets .n.cur{color:var(--ac);font-weight:800}
+.sets .pv{font-size:13px;color:var(--mu);text-align:center;font-variant-numeric:tabular-nums}
+.si{height:44px;width:100%;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);text-align:center;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.si.cur{border:2px solid var(--ac)}
+.si:disabled{border-color:transparent;background:var(--oks);color:var(--ok);opacity:1;-webkit-text-fill-color:var(--ok)}
+.si.wm:disabled{background:var(--bls);color:var(--bl);-webkit-text-fill-color:var(--bl)}
+.chk{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--mu);display:grid;place-items:center;color:var(--mu)}
+.chk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chk.on{background:var(--ok);border-color:var(--ok);color:var(--bg)}.chk.on.wm{background:var(--bl);border-color:var(--bl)}
+.bar{height:6px;border-radius:3px;background:var(--ln);overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:3px;transition:width .25s}
+.tile{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:10px 12px}
+.tile b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.tile span{font-size:12px;color:var(--mu)}
+.slot{height:52px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--sf2);color:var(--mu);border:2px solid transparent}
+.slot b{font-size:17px;font-weight:800;line-height:1}.slot span{font-size:11px}
+.slot.done{background:var(--oks);color:var(--ok)}.slot.next{background:var(--acs);color:var(--ac);border-color:var(--ac)}
+.exrow{display:flex;justify-content:space-between;align-items:center;min-height:30px;border-bottom:1px solid var(--ln);font-size:14px;gap:8px}.exrow:last-child{border-bottom:0}
+.lib{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;background:var(--sf);border:1px solid var(--ln);border-radius:16px}
+.th{width:56px;height:56px;border-radius:12px;background:var(--sf2) center/200% 100% no-repeat;background-position:0 0;flex:none;display:block}
+.imgs img{width:100%;height:auto;border-radius:12px;background:var(--sf2);display:block}
+.lib.sel{border:2px solid var(--ac);background:var(--acs)}
+.muc{height:12px;border-radius:6px;background:var(--sf2);position:relative;overflow:hidden}
+.muc .band{position:absolute;top:0;bottom:0;background:var(--ln)}.muc .fill{position:absolute;top:0;bottom:0;right:0;border-radius:6px}
+.sw{width:48px;height:28px;border-radius:14px;background:var(--ln);display:flex;align-items:center;padding:0 3px;flex:none}
+.sw i{width:22px;height:22px;border-radius:11px;background:var(--mu);display:block}
+.sw.on{background:var(--ok)}.sw.on i{background:#fff;margin-inline-start:auto}
+.chart{width:100%;height:auto;display:block;direction:ltr}.chart text{fill:var(--mu);font:11px var(--f)}
+.chart .gr{stroke:var(--ln);stroke-width:1}.chart .ln{fill:none;stroke:var(--ac);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .ar{fill:var(--ac);opacity:.14}.chart .dt{fill:var(--sf);stroke:var(--ac);stroke-width:2}.chart .en{fill:var(--ac)}.chart .el{fill:var(--ink);font-weight:700;font-size:12px}
+.ov{position:absolute;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;padding:16px 20px calc(20px + env(safe-area-inset-bottom));gap:12px;overflow-y:auto}
+.mini{position:absolute;inset-inline:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:15;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.mini .t{font-size:24px;font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end}
+.sheet{width:100%;max-height:94%;overflow-y:auto;background:var(--sf);border-radius:26px 26px 0 0;border-top:1px solid var(--ln);padding:10px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sheet.tall{height:94%}.grab{align-self:center;width:44px;height:5px;border-radius:3px;background:var(--ln);flex:none}
+.toast{position:absolute;top:12px;inset-inline:16px;z-index:50;background:var(--ok);color:var(--bg);border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}.toast.on{opacity:1}
+.wsrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:baseline;min-height:30px;border-bottom:1px solid var(--ln);font-size:14px}.wsrow:last-child{border-bottom:0}
+.wsrow.h{font-size:12px;color:var(--mu);min-height:22px}.wsrow.b{font-weight:800}.wsrow .num{text-align:end;font-variant-numeric:tabular-nums}
+.logobox{width:52px;height:52px;border-radius:16px;background:var(--acs);color:var(--ac);display:grid;place-items:center;flex:none}.logo{width:40px;height:40px;display:block}
+.empty{text-align:center;color:var(--mu);padding:20px 8px;font-size:14px;line-height:1.5}
+.sticky{position:sticky;top:-16px;z-index:5;background:var(--bg);margin:-16px -16px 0;padding:14px 16px 10px;border-bottom:1px solid var(--ln)}
+@media (prefers-reduced-motion:reduce){.bar i,.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="toast" id="toast" role="status"></div>
+  <div class="main" id="main"></div>
+  <div id="mini"></div>
+  <nav id="nav" aria-label="ניווט ראשי"></nav>
+  <div id="ov"></div>
+  <div id="sheet"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ================= helpers ================= */
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var uid=function(){return Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4)};
+var fmt=function(n){return String(Math.round(Number(n)*100)/100)};
+var pad=function(n){return String(n).padStart(2,'0')};
+var mmss=function(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
+var dkey=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var wkStart=function(d){var x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x};
+var addDays=function(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x};
+var shortDate=function(d){d=new Date(d);return d.getDate()+'.'+(d.getMonth()+1)};
+var clone=function(o){return JSON.parse(JSON.stringify(o))};
+var num=function(v){var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?'':n};
+var flip=function(k){return k==='A'?'B':'A'};
+var repLo=function(r){var m=String(r).match(/\d+/g);return m?parseInt(m[0],10):8};
+var repHi=function(r){var m=String(r).match(/\d+/g);return m?parseInt(m[m.length-1],10):10};
+
+/* ================= catalog ================= */
+var MU={chestUp:['חזה עליון','chest','chest'],chest:['חזה','chest','chest'],chestLow:['חזה תחתון','chest','chest'],
+ front:['כתף קדמית','shoulders','shoulders'],mid:['כתף אמצעית','shoulders','shoulders'],rear:['כתף אחורית','shoulders','rear'],
+ lats:['גב (לאטס)','back','back'],backMid:['גב אמצעי','back','back'],traps:['טרפז','back',null],
+ biceps:['יד קדמית','biceps','biceps'],triceps:['יד אחורית','triceps','triceps'],fore:['אמות','fore',null]};
+var GROUPS=[['chest','חזה'],['shoulders','כתפיים'],['back','גב'],['biceps','יד קדמית'],['triceps','יד אחורית'],['fore','אמות']];
+var VGROUPS=[['shoulders','כתפיים'],['chest','חזה'],['back','גב'],['triceps','יד אחורית'],['biceps','יד קדמית'],['rear','כתף אחורית']];
+var EQ={db:'משקולות',bar:'מוט',cable:'כבלים',mach:'מכונה',bw:'משקל גוף'};
+var STEP={db:2,bar:2.5,cable:2.5,mach:2.5,bw:0};
+var RAW=[
+['x0','לחיצת חזה במוט על ספסל שטוח','chest','triceps,front','bar',3,'8-12',90],
+['x1','לחיצת חזה במוט על ספסל נטוי','chestUp','triceps,front','bar',3,'8-12',90],
+['x2','לחיצת חזה במוט על ספסל מוטה מטה','chestLow','triceps,front','bar',3,'8-12',90],
+['x3','לחיצת חזה בדאמבלים על ספסל שטוח','chest','triceps,front','db',3,'8-10',90],
+['x4','לחיצת חזה בדאמבלים על ספסל נטוי','chestUp','triceps,front','db',3,'10-12',90],
+['x5','לחיצת חזה בדאמבלים על ספסל מוטה מטה','chestLow','triceps,front','db',3,'8-12',90],
+['x6','לחיצת חזה בדאמבלים באחיזה ניטרלית','chest','triceps,front','db',3,'8-12',90],
+['x7','פרפר בדאמבלים (Fly) על ספסל שטוח','chest','','db',3,'12-15',50],
+['x8','פרפר בדאמבלים על ספסל נטוי','chestUp','front','db',3,'8-12',90],
+['x9','פרפר בדאמבלים על ספסל מוטה מטה','chestLow','','db',3,'8-12',90],
+['x10','פולאובר בדאמבל בזרועות ישרות','chest','triceps,front,lats','db',3,'8-12',90],
+['x11','קרוסאובר בכבלים','chest','front','cable',3,'12-15',50],
+['x12','קרוסאובר בכבלים מלמטה למעלה','chestUp','front','cable',3,'12-15',50],
+['x13','פרפר בכבלים על ספסל נטוי','chestUp','front','cable',3,'12-15',50],
+['x14','פרפר בכבלים על ספסל שטוח','chest','','cable',3,'12-15',50],
+['x15','לחיצת חזה בכבלים בעמידה','chest','triceps,front','cable',3,'8-12',90],
+['x16','לחיצת חזה בכבלים על ספסל נטוי','chestUp','','cable',3,'8-12',90],
+['x17','לחיצת חזה במכונה','chest','triceps,front','mach',3,'8-12',90],
+['x18','לחיצת חזה במכונת מנופים','chest','triceps,front','mach',3,'8-12',90],
+['x19','לחיצת חזה נטויה במכונת מנופים','chestUp','triceps,front','mach',3,'8-12',90],
+['x20','לחיצת חזה מוטה מטה במכונת מנופים','chestLow','triceps,front','mach',3,'8-12',90],
+['x21','מכונת פרפר (Pec Deck)','chest','','mach',3,'12-15',50],
+['x22',"לחיצת חזה במכונת סמית'",'chest','triceps,front','mach',3,'8-12',90],
+['x23',"לחיצת חזה נטויה במכונת סמית'",'chestUp','triceps,front','mach',3,'8-12',90],
+['x24','שכיבות סמיכה','chest','triceps,front','bw',3,'10-20',90],
+['x25','שכיבות סמיכה עם רגליים מוגבהות','chestUp','triceps,front','bw',3,'10-20',90],
+['x26','משיכת פולי עליון באחיזה רחבה','lats','rear,backMid,biceps','cable',3,'8-12',90],
+['x27','משיכת פולי עליון באחיזה צרה','lats','rear,backMid,biceps','cable',3,'8-12',90],
+['x28','משיכת פולי עליון בידית V','lats','rear,backMid,biceps','cable',3,'8-12',90],
+['x29','משיכת פולי עליון באחיזה הפוכה','lats','rear,backMid,biceps','cable',3,'8-12',90],
+['x30','משיכת פולי עליון ביד אחת','lats','backMid,biceps','cable',3,'8-12',90],
+['x31','משיכת פולי עליון בזרועות ישרות','lats','','cable',3,'12-15',50],
+['x32','מתח באחיזה רחבה','lats','backMid,biceps','bw',3,'8-12',90],
+['x33','מתח באחיזה הפוכה (Chin-Up)','lats','backMid,fore,biceps','bw',3,'8-12',90],
+['x34','חתירה במוט בכפיפה','backMid','rear,lats,biceps','bar',3,'8-12',90],
+['x35','חתירה במוט באחיזה הפוכה','backMid','rear,lats,biceps','bar',3,'8-12',90],
+['x36','חתירה בשני דאמבלים בכפיפה','backMid','rear,lats,biceps','db',3,'8-12',90],
+['x37','חתירה בדאמבל ביד אחת','backMid','rear,lats,biceps','db',3,'8-12',90],
+['x38','חתירה בדאמבלים על ספסל נטוי','backMid','rear,lats,fore,biceps','db',3,'8-12',90],
+['x39','חתירה בכבל בישיבה','backMid','rear,lats,biceps','cable',3,'10-12',90],
+['x40','חתירה בכבל בישיבה ביד אחת','backMid','traps,lats,biceps','cable',3,'8-12',90],
+['x41','חתירה גבוהה במכונת מנופים','backMid','lats','mach',3,'8-12',90],
+['x42','חתירת T-Bar עם ידית','backMid','','bar',3,'8-12',90],
+['x43','חתירת T-Bar בשכיבה על החזה','backMid','lats,biceps','mach',3,'8-12',90],
+['x44',"חתירה בכפיפה במכונת סמית'",'backMid','rear,lats,biceps','mach',3,'8-12',90],
+['x45','חתירה במכונת מנופים (יד־יד)','lats','backMid,biceps','mach',3,'8-12',90],
+['x46','שרוגס (הרמת כתפיים) במוט','traps','','bar',3,'12-15',50],
+['x47','שרוגס בדאמבלים','traps','','db',3,'12-15',50],
+['x48','שרוגס במכונת מנופים','traps','','mach',3,'12-15',50],
+['x49','שרוגס בכבלים','traps','','cable',3,'12-15',50],
+['x50','לחיצת כתפיים בדאמבלים','front','triceps','db',3,'8-12',90],
+['x51','לחיצת כתפיים בדאמבלים בישיבה','front','triceps','db',3,'10',90],
+['x52','לחיצת כתפיים בדאמבלים בעמידה','front','triceps','db',3,'8-12',90],
+['x53','לחיצת ארנולד בדאמבלים','front','triceps','db',3,'8-12',90],
+['x54','לחיצת כתפיים בדאמבל ביד אחת','front','triceps','db',3,'8-12',90],
+['x55','לחיצת כתפיים במוט','front','triceps,chest','bar',3,'8-12',90],
+['x56','לחיצה צבאית במוט בעמידה','front','triceps','bar',3,'8-12',90],
+['x57','לחיצה צבאית במוט בישיבה','front','triceps','bar',3,'8-12',90],
+['x58','לחיצת כתפיים במכונת מנופים','front','triceps','mach',3,'8-12',90],
+['x59','לחיצת כתפיים במכונה','front','triceps','mach',3,'8-12',90],
+['x60',"לחיצת כתפיים במכונת סמית'",'front','triceps','mach',3,'8-12',90],
+['x61','לחיצת כתפיים בכבלים','front','triceps','cable',3,'8-12',90],
+['x62','הרמות צד בדאמבלים','mid','','db',4,'15-20',50],
+['x63','הרמות צד בדאמבלים בישיבה','mid','','db',3,'12-15',50],
+['x64','הרמת צד בדאמבל ביד אחת','mid','','db',3,'12-15',50],
+['x65','הרמת צד בכבל בישיבה','mid','traps,backMid','cable',3,'12-15',50],
+['x66','הרמת צד בכבל תחתון','mid','fore','cable',3,'12-15',50],
+['x67','הרמות קדמיות בדאמבלים','front','','db',3,'12-15',50],
+['x68','הרמה קדמית בכבל','front','','cable',3,'12-15',50],
+['x69','פרפר הפוך בדאמבלים (כתף אחורית)','rear','','db',3,'12-15',50],
+['x70','הרמה לכתף אחורית בישיבה בכפיפה','rear','','db',3,'12-15',50],
+['x71','פרפר הפוך במכונה','rear','','mach',3,'12-15',50],
+['x72','פרפר הפוך בכבלים','rear','','cable',3,'12-15',50],
+['x73','פייס פול (Face Pull) בכבל','rear','backMid','cable',3,'15',50],
+['x74','חתירה זקופה במוט','mid','traps','bar',3,'8-12',90],
+['x75','כפיפת מרפק במוט','biceps','fore','bar',3,'12-15',50],
+['x76','כפיפת מרפק במוט EZ','biceps','','bar',3,'10-12',50],
+['x77','כפיפת מרפק במוט EZ באחיזה צרה','biceps','fore','bar',3,'12-15',50],
+['x78','כפיפת מרפק במוט באחיזה רחבה','biceps','','bar',3,'12-15',50],
+['x79','כפיפת מרפק בדאמבלים','biceps','fore','db',3,'12-15',50],
+['x80','כפיפת מרפק בדאמבלים לסירוגין','biceps','fore','db',3,'12-15',50],
+['x81','כפיפת פטישים (Hammer Curl)','biceps','','db',3,'12',50],
+['x82','כפיפת פטישים לסירוגין','biceps','fore','db',3,'12-15',50],
+['x83','כפיפת פטישים לכיוון הגוף','biceps','fore','db',3,'12-15',50],
+['x84','כפיפת מרפק בדאמבלים על ספסל נטוי','biceps','','db',3,'12-15',50],
+['x85','כפיפת ריכוז (Concentration Curl)','biceps','fore','db',3,'12-15',50],
+['x86','כפיפת מרפק על ספסל סקוט (Preacher)','biceps','','bar',3,'12-15',50],
+['x87','כפיפה על ספסל סקוט בדאמבל ביד אחת','biceps','','db',3,'12-15',50],
+['x88','כפיפה על ספסל סקוט במכונה','biceps','','mach',3,'12-15',50],
+['x89','כפיפת מרפק במכונה','biceps','','mach',3,'12-15',50],
+['x90','כפיפת מרפק בכבל בעמידה','biceps','','cable',3,'12-15',50],
+['x91','כפיפה בכבלים גבוהים (Double Biceps)','biceps','','cable',3,'8-12',90],
+['x92','כפיפת פטישים בכבל עם חבל','biceps','','cable',3,'12-15',50],
+['x93','כפיפה על ספסל סקוט בכבל','biceps','fore','cable',3,'12-15',50],
+['x94','כפיפת עכביש (Spider Curl)','biceps','','bar',3,'12-15',50],
+['x95','כפיפת זוטמן (Zottman Curl)','biceps','fore','db',3,'12-15',50],
+['x96','כפיפה הפוכה במוט (אמות ידיים)','biceps','fore','bar',3,'12-15',50],
+['x97','פשיטת מרפק בכבל (פושדאון)','triceps','','cable',3,'12-15',50],
+['x98','פשיטת מרפק בכבל עם חבל','triceps','','cable',3,'12-15',50],
+['x99','פשיטת מרפק בכבל בידית V','triceps','','cable',3,'12-15',50],
+['x100','פשיטת מרפק בכבל באחיזה הפוכה','triceps','','cable',3,'12-15',50],
+['x101','פשיטה מעל הראש בכבל עם חבל','triceps','','cable',3,'12-15',50],
+['x102','פשיטת מרפק בכבל ביד אחת','triceps','','cable',3,'12-15',50],
+['x103','פשיטת מרפק בכבל תחתון ביד אחת','triceps','front,chest','cable',3,'12-15',50],
+['x104','סקאלקראשר (Skull Crusher) במוט EZ','triceps','fore','bar',3,'12-15',50],
+['x105','פשיטת מרפק בדאמבלים בשכיבה','triceps','front,chest','db',3,'12-15',50],
+['x106','פשיטה מעל הראש בדאמבל בעמידה','triceps','','db',3,'12-15',50],
+['x107','פשיטה מעל הראש בדאמבל ביד אחת','triceps','','db',3,'12-15',50],
+['x108','פשיטה מעל הראש בדאמבל בישיבה','triceps','','db',3,'12-15',50],
+['x109','בעיטת טריצפס (Kickback) בדאמבל','triceps','','db',3,'12-15',50],
+['x110','לחיצת חזה במוט באחיזה צרה','triceps','front,chest','bar',3,'8-12',90],
+['x111',"לחיצה צרה במכונת סמית'",'triceps','front,chest','mach',3,'8-12',90],
+['x112','מקבילים (Dips) – דגש טריצפס','triceps','front,chest','bw',3,'8-12',90],
+['x113','מקבילים על ספסל','triceps','front,chest','bw',3,'8-12',90],
+['x114','מכונת מקבילים','triceps','front,chest','mach',3,'8-12',90],
+['x115','פשיטת מרפק במכונה','triceps','','mach',3,'12-15',50],
+['x116','פשיטה מעל הראש במוט בעמידה','triceps','front','bar',3,'12-15',50],
+['x117','כפיפת שורש כף היד במוט (כף יד למעלה)','fore','','bar',3,'12-15',50],
+['x118','פשיטת שורש כף היד במוט (כף יד למטה)','fore','','bar',3,'12-15',50],
+['x119','כפיפת שורש כף היד בדאמבל בישיבה','fore','','db',3,'12-15',50],
+['x120','כפיפת שורש כף היד בכבל','fore','','cable',3,'12-15',50]];
+var NOTES={x3:'טווח תנועה מלא; פחות עומס על הכתף',x4:'שיפוע ספסל 30-45 מעלות; קריטי למראה מלא',x51:'גב צמוד למשענת; תנועה מבוקרת',x62:'משקל קל; תנועה נקייה לרוחב הכתף',x97:'מרפקים צמודים לגוף; כיווץ מלא בסוף',x26:'משיכה עם המרפקים למטה (עבודה על הלאטס)',x39:'הצמדת שכמות חזקה בסוף התנועה',x73:'משיכה לכיוון המצח; דגש יציבה וכתף אחורית',x76:'תנועה מבוקרת; להימנע מתנופה של הגוף',x81:'אחיזה ניטרלית (אגודלים למעלה) לעובי הזרוע'};
+function mkLib(r){return {id:r[0],n:r[1],prim:r[2].split(','),sec:r[3]?r[3].split(','):[],eq:r[4],sets:r[5],reps:r[6],rest:r[7],note:NOTES[r[0]]||'',img:r[0].charAt(0)==='x'}}
+function defaultCfg(){
+  var lib=RAW.map(mkLib);
+  var E=function(id,sets,reps,rest,warm){return {id:id,sets:sets,reps:reps,rest:rest,warm:!!warm}};
+  return {lib:lib,
+    plan:{A:[E('x3',3,'8-10',90,1),E('x4',3,'10-12',90),E('x51',3,'10',90),E('x62',4,'15-20',50),E('x97',3,'12-15',50)],
+          B:[E('x26',3,'8-12',90,1),E('x39',3,'10-12',90),E('x73',3,'15',50),E('x76',3,'10-12',50),E('x81',3,'12',50)]},
+    settings:{theme:'dark',goal:2,sound:true,auto:true,presets:[50,90,180],exRest:180,warmRest:50},
+    body:[],u:0};
+}
+function normCfg(c){var d=defaultCfg();c=c||{};
+  var o={lib:(c.lib&&c.lib.length)?c.lib:d.lib,plan:c.plan&&c.plan.A&&c.plan.B?c.plan:d.plan,settings:Object.assign({},d.settings,c.settings||{}),body:c.body||[],u:c.u||0};
+  /* תיקון: פרפר הפוך במכונה עובד על כתף אחורית */
+  o.lib.forEach(function(x){if(x.id==='x71'&&x.prim.length===1&&x.prim[0]==='front')x.prim=['rear']});
+  return o}
+
+/* ================= state & persistence ================= */
+var LS='ido-workout-v3';
+var S={cfg:normCfg(),ses:[],active:null};
+var UI={tab:'home',sheet:null,exp:null,prog:{seg:'ex',exId:null,metric:'w',mus:'week'},lib:{view:'all',q:'',g:'all'},more:{}};
+var DB=null,UID=null,SYNC='local',DL=null;
+/* backup file outside the Artifact: share sheet on iPhone, plain download elsewhere */
+function fileExport(data){
+  var name='גיבוי-אימונים-'+dkey(new Date())+'.json',f=null;
+  try{f=new File([data],name,{type:'application/json'})}catch(e){}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
+    navigator.share({files:[f]}).catch(function(e){if(!e||e.name!=='AbortError'){UI.sheet={t:'export'};render()}});return}
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);toast('קובץ הגיבוי ירד')}
+function lsRead(){try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}}
+function lsWrite(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+var Q={},TM={};
+function enqueue(k,fn){Q[k]=(Q[k]||Promise.resolve()).then(fn).catch(function(){})}
+function later(k,ms,fn){clearTimeout(TM[k]);TM[k]=setTimeout(fn,ms)}
+function cfgRef(){return DB.doc('data/users/'+UID+'/cfg')}
+function saveCfg(){S.cfg.u=Date.now();lsWrite();later('cfg',600,function(){if(!DB)return;var b=clone(S.cfg);enqueue('cfg',function(){return cfgRef().set(b)})})}
+function saveActive(){if(S.active)S.active.u=Date.now();lsWrite();later('act',500,function(){if(!DB)return;var a=S.active?clone(S.active):null;enqueue('act',function(){return DB.doc('data/users/'+UID+'/active').set(a?{has:true,u:a.u,a:a}:{has:false,u:Date.now()})})})}
+function saveSes(s){lsWrite();if(!DB)return;var b=clone(s);enqueue('s'+s.id,function(){return cfgRef().collection('sessions').doc(s.id).set(b)})}
+function delSes(id){lsWrite();if(!DB)return;enqueue('s'+id,function(){return cfgRef().collection('sessions').doc(id).delete()})}
+function sortSes(){S.ses.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:0})}
+
+function initLocal(){var l=lsRead();if(l){S.cfg=normCfg(l.cfg);S.ses=l.ses||[];S.active=l.active||null;sortSes()}}
+function initDb(){
+  if(!(window.claude&&window.claude.use))return;
+  window.claude.use('downloads').then(function(d){DL=d}).catch(function(){});
+  var timeout=new Promise(function(r){setTimeout(function(){r(null)},10000)});
+  Promise.race([Promise.all([window.claude.use('db'),window.claude.use('user')]),timeout]).then(function(x){
+    if(!x||!x[0]||!x[1])return null;
+    return Promise.resolve(x[1].id()).then(function(id){if(!id)return null;DB=x[0];UID=id;return DB});
+  }).then(function(db){
+    if(!db)return;
+    return Promise.all([cfgRef().get(),db.doc('data/users/'+UID+'/active').get(),cfgRef().collection('sessions').get()]).then(function(r){
+      var c=r[0],a=r[1],ss=r[2];
+      if(c.exists){var d=clone(c.data());if((d.u||0)>=(S.cfg.u||0)){S.cfg=normCfg(d)}else{saveCfg()}}else{saveCfg()}
+      var map={},inDb={};
+      S.ses.forEach(function(x){map[x.id]=x});
+      ss.docs.forEach(function(d){var v=clone(d.data());map[d.id]=v;inDb[d.id]=1});
+      S.ses=Object.keys(map).map(function(k){return map[k]});sortSes();
+      S.ses.forEach(function(x){if(!inDb[x.id])saveSes(x)});
+      if(a.exists){var ad=clone(a.data());
+        if(ad.has&&ad.a&&(!S.active||(ad.a.u||0)>(S.active.u||0)))S.active=ad.a;
+        else if(!ad.has&&S.active&&(ad.u||0)>(S.active.u||0))S.active=null;
+        else if(S.active&&(!ad.has||(S.active.u||0)>(ad.a&&ad.a.u||0)))saveActive();
+      }else if(S.active)saveActive();
+      SYNC='cloud';lsWrite();render();
+    });
+  }).catch(function(){SYNC='local'});
+}
+
+/* ================= domain logic ================= */
+function getL(id){for(var i=0;i<S.cfg.lib.length;i++)if(S.cfg.lib[i].id===id)return S.cfg.lib[i];return null}
+function stepOf(eq){return STEP[eq]==null?2.5:STEP[eq]}
+function lastOf(id){
+  for(var i=S.ses.length-1;i>=0;i--){var s=S.ses[i];
+    for(var j=0;j<s.ex.length;j++)if(s.ex[j].id===id){
+      var sets=s.ex[j].sets;return {t:s.t,work:sets.filter(function(x){return !x.warm}),warm:sets.filter(function(x){return x.warm})}}}
+  return null}
+function prefill(entry){
+  var L=getL(entry.id)||{eq:'db'},last=lastOf(entry.id),lo=repLo(entry.reps),hi=repHi(entry.reps),st=stepOf(L.eq),ws=[],prog=false,hint='',i;
+  if(last&&last.work.length){
+    var top=Math.max.apply(null,last.work.map(function(s){return Number(s.w)||0}));
+    var all=last.work.every(function(s){return s.r>=hi});
+    if(all&&top>0&&st>0){prog=true;hint='הגעת ל־'+hi+' חזרות בכל הסטים. נסה '+fmt(top+st)+' ק״ג';for(i=0;i<entry.sets;i++)ws.push({w:top+st,r:lo})}
+    else for(i=0;i<entry.sets;i++){var ref=last.work[Math.min(i,last.work.length-1)];ws.push({w:ref.w,r:Math.min(Math.max(ref.r,lo),hi)})}
+  }else for(i=0;i<entry.sets;i++)ws.push({w:'',r:lo});
+  return {ws:ws,prog:prog,hint:hint}}
+function mkAct(entry,pi){
+  var L=getL(entry.id);if(!L)return null;
+  var pf=prefill(entry),sets=[],w0=pf.ws[0]&&pf.ws[0].w;
+  if(entry.warm)sets.push({w:w0?Math.round(w0*0.6*2)/2:'',r:12,done:false,warm:true});
+  pf.ws.forEach(function(x){sets.push({w:x.w,r:x.r,done:false,warm:false})});
+  return {id:entry.id,n:L.n,pi:pi,entry:{sets:entry.sets,reps:entry.reps,rest:entry.rest,warm:!!entry.warm},sets:sets,note:'',hint:pf.hint,prog:pf.prog}}
+function est1(w,r){return Number(w)*(1+Number(r)/30)}
+function weekInfo(){
+  var now=new Date(),ws=wkStart(now),goal=S.cfg.settings.goal;
+  if(now.getDay()===6)ws=addDays(ws,7);
+  var we=addDays(ws,7);
+  var done=S.ses.filter(function(s){var t=new Date(s.t);return t>=ws&&t<we}).map(function(s){return s.key});
+  var next=S.ses.length?flip(S.ses[S.ses.length-1].key):'A';
+  var c=next,r1=done.map(function(k){return {k:k,s:'done'}}),r2=[],hasNext=false;
+  while(r1.length<goal){r1.push({k:c,s:hasNext?'fut':'next'});hasNext=true;c=flip(c)}
+  while(r2.length<goal){r2.push({k:c,s:(!hasNext&&r2.length===0)?'next':'fut'});c=flip(c)}
+  return {r1:r1,r2:r2,next:next,count:done.length,ws:ws}}
+function streak(){
+  var goal=S.cfg.settings.goal,cnt={};
+  S.ses.forEach(function(s){var k=dkey(wkStart(new Date(s.t)));cnt[k]=(cnt[k]||0)+1});
+  var w=wkStart(new Date()),n=0,cur=cnt[dkey(w)]||0;
+  w=addDays(w,-7);while((cnt[dkey(w)]||0)>=goal){n++;w=addDays(w,-7)}
+  if(cur>=goal)n++;return n}
+/* סטים ונפח (ק״ג × חזרות) לכל קבוצת שרירים, לפי השריר העיקרי; בלי סטי חימום */
+function groupStats(list){
+  var o={};VGROUPS.forEach(function(g){o[g[0]]={s:0,v:0}});
+  list.forEach(function(s){s.ex.forEach(function(e){var L=getL(e.id);if(!L)return;
+    var w=e.sets.filter(function(x){return !x.warm}),vol=w.reduce(function(a,x){return a+(Number(x.w)||0)*(Number(x.r)||0)},0),seen={};
+    L.prim.forEach(function(p){var g=MU[p]&&MU[p][2];if(g&&!seen[g]&&o[g]){seen[g]=1;o[g].s+=w.length;o[g].v+=vol}})})});
+  return o}
+function groupSets(list){var st=groupStats(list),o={};Object.keys(st).forEach(function(k){o[k]=st[k].s});return o}
+function sesInRange(a,b){return S.ses.filter(function(s){var t=new Date(s.t);return t>=a&&t<b})}
+function estMinutes(key){
+  var p=S.cfg.plan[key],sec=0;
+  p.forEach(function(e,i){var n=e.sets+(e.warm?1:0);sec+=n*40+(n-1)*e.rest;if(i<p.length-1)sec+=S.cfg.settings.exRest});
+  return Math.round(sec/60/5)*5}
+function groupsLabel(key){
+  var seen={},out=[];S.cfg.plan[key].forEach(function(e){var L=getL(e.id);if(!L)return;L.prim.forEach(function(p){var g=MU[p][1];if(!seen[g]){seen[g]=1;for(var i=0;i<GROUPS.length;i++)if(GROUPS[i][0]===g)out.push(GROUPS[i][1])}})});
+  return out.join(' · ')}
+function totalSets(key){return S.cfg.plan[key].reduce(function(a,e){return a+e.sets+(e.warm?1:0)},0)}
+
+/* ================= icons ================= */
+var IC={
+ home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+ dumb:'<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+ trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+ dots:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+ check:'<path d="M5 12l5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ pen:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>',swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+ up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',note:'<path d="M5 5h14v10H9l-4 4z"/>',redo:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>',
+ back:'<path d="M9 6l6 6-6 6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ play:'<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>',min:'<path d="M6 9l6 6 6-6"/>'};
+var LOGO='<svg class="logo" aria-hidden="true" viewBox="0 0 64 64"><g fill="currentColor" transform="translate(32 32) rotate(-35) scale(.82) translate(-32 -32)"><rect x="14" y="29.5" width="36" height="5" rx="2.5"/><rect x="14" y="17" width="7" height="30" rx="3"/><rect x="43" y="17" width="7" height="30" rx="3"/><rect x="8" y="22" width="6" height="20" rx="3"/><rect x="50" y="22" width="6" height="20" rx="3"/><rect x="5" y="28" width="4" height="8" rx="2"/><rect x="55" y="28" width="4" height="8" rx="2"/></g></svg>';
+var ic=function(n,sz){return '<svg aria-hidden="true" viewBox="0 0 24 24"'+(sz?' width="'+sz+'" height="'+sz+'"':'')+' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'};
+
+/* ================= views ================= */
+function muChips(L){
+  var h=L.prim.map(function(p){return '<span class="chip p">'+esc(MU[p][0])+'</span>'}).join('');
+  var sec=L.sec.map(function(p){return '<span class="chip">'+esc(MU[p][0])+'</span>'}).join('');
+  return h+sec}
+function thumb(L){return L&&L.img?'<span class="th" role="img" aria-label="תמונת התרגיל" style="background-image:url(img/'+L.id+'.jpg)"></span>':''}
+function planBadge(id){
+  var ks=[];['A','B'].forEach(function(k){if(S.cfg.plan[k].some(function(e){return e.id===id}))ks.push(k)});return ks}
+
+function vHome(){
+  var wk=weekInfo(),k=UI.homeKey||wk.next,goal=S.cfg.settings.goal,a=S.active;
+  var slot=function(x){var cl=x.s==='done'?'done':x.s==='next'?'next':'';var sub=x.s==='done'?'בוצע':x.s==='next'?'הבא':(x.k==='A'?'דחיפה':'משיכה');return '<div class="slot '+cl+'"><b>'+x.k+(x.s==='done'?' ✓':'')+'</b><span>'+sub+'</span></div>'};
+  var cols='style="display:grid;grid-template-columns:repeat('+goal+',minmax(0,1fr));gap:8px;flex:1"';
+  var p=S.cfg.plan[k],now=new Date();
+  var greet=now.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+  var h='<div class="row sp" style="min-height:48px"><div class="col g4"><span class="sm mu">'+esc(greet)+'</span><span class="h1">היי עידו</span></div><span class="logobox">'+LOGO+'</span></div>';
+  h+='<div class="card col"><div class="row sp"><span class="b">מחזור של שבועיים</span><span class="sm mu">'+wk.count+'/'+goal+' השבוע</span></div>'
+   +'<div class="row"><span class="sm b" style="width:52px">השבוע</span><div '+cols+'>'+wk.r1.map(slot).join('')+'</div></div>'
+   +'<div class="row"><span class="sm mu" style="width:52px">הבא</span><div '+cols+'>'+wk.r2.map(slot).join('')+'</div></div></div>';
+  h+='<div class="card col" style="padding:18px 16px 16px;border-radius:24px"><div class="col g4" style="align-items:flex-start"><span class="chip p">'+(a?'אימון בתהליך':(UI.homeKey&&UI.homeKey!==wk.next?'אימון שבחרת':'האימון הבא'))+'</span>'
+   +'<span class="h1" style="font-size:24px">אימון '+k+' · '+(k==='A'?'דחיפה':'משיכה')+'</span><span class="sm mu">'+esc(groupsLabel(k))+'</span></div>'
+   +'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div class="tile"><b>'+p.length+'</b><span>תרגילים</span></div><div class="tile"><b>'+totalSets(k)+'</b><span>סטים</span></div><div class="tile"><b>~'+estMinutes(k)+'</b><span>דקות</span></div></div>'
+   +'<div>'+p.map(function(e){var L=getL(e.id);return '<div class="exrow"><span>'+esc(L?L.n:'?')+'</span><span class="sm mu">'+(e.warm?'חימום + ':'')+e.sets+'×'+esc(e.reps)+'</span></div>'}).join('')+'</div>'
+   +'<button class="btn pri" data-act="start" data-k="'+k+'">'+ic('play',20)+(a?'המשך אימון':'התחל אימון')+'</button>'
+   +(a?'':'<button class="btn s" data-act="homeKey" data-k="'+flip(k)+'">להתחיל אימון '+flip(k)+' במקום</button>')+'</div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div class="tile"><b>'+wk.count+'/'+goal+'</b><span>אימונים השבוע</span></div><div class="tile"><b>'+streak()+'</b><span>שבועות ברצף</span></div></div>';
+  h+=weekSummary();
+  if(!S.ses.length)h+='<p class="empty">עוד אין אימונים ביומן. אחרי האימון הראשון יופיעו כאן הרצף, ההתקדמות והשיאים. אפשר גם לטעון נתוני דוגמה מהלשונית "עוד".</p>';
+  return h}
+
+function weekSummary(){
+  var ws=wkStart(new Date()),cur=groupStats(sesInRange(ws,addDays(ws,7))),prev=groupStats(sesInRange(addDays(ws,-7),ws));
+  var rows=VGROUPS.filter(function(g){return cur[g[0]].s||prev[g[0]].s});
+  if(!rows.length)return '';
+  var dl=function(a,b,isVol){var d=a-b;if(!d)return '<span class="xs mu">=</span>';var t=(d>0?'+':'−')+(isVol?Math.round(Math.abs(d)).toLocaleString('he-IL'):fmt(Math.abs(d)));return '<span class="xs" style="color:'+(d>0?'var(--ok)':'var(--mu)')+';direction:ltr;unicode-bidi:isolate">'+t+'</span>'};
+  var line=function(name,c,p,b){return '<div class="wsrow'+(b?' b':'')+'"><span>'+name+'</span><span class="num">'+fmt(c.s)+' '+dl(c.s,p.s)+'</span><span class="num">'+Math.round(c.v).toLocaleString('he-IL')+' '+dl(c.v,p.v,true)+'</span></div>'};
+  var tc={s:0,v:0},tp={s:0,v:0};rows.forEach(function(g){tc.s+=cur[g[0]].s;tc.v+=cur[g[0]].v;tp.s+=prev[g[0]].s;tp.v+=prev[g[0]].v});
+  return '<div class="card col"><div class="row sp"><span class="b">סיכום שבועי</span><span class="xs mu">השבוע מול שבוע שעבר</span></div>'
+   +'<div class="wsrow h"><span>שריר</span><span class="num">סטים</span><span class="num">נפח (ק״ג)</span></div>'
+   +rows.map(function(g){return line(g[1],cur[g[0]],prev[g[0]])}).join('')+line('סה״כ',tc,tp,true)+'</div>'}
+
+function vWorkout(){
+  var a=S.active;
+  if(!a){
+    var wk=weekInfo(),h='<span class="h1">אימון</span><p class="sm mu">בחר אימון להתחיל. המומלץ הבא מסומן.</p>';
+    ['A','B'].forEach(function(k){
+      h+='<div class="card col"><div class="row sp"><span class="h2">אימון '+k+' · '+(k==='A'?'דחיפה':'משיכה')+'</span>'+(k===wk.next?'<span class="chip p">הבא</span>':'')+'</div><span class="sm mu">'+esc(groupsLabel(k))+' · '+totalSets(k)+' סטים · ~'+estMinutes(k)+' דק׳</span>'
+       +'<button class="btn '+(k===wk.next?'pri':'')+'" data-act="start" data-k="'+k+'">'+(k===wk.next?ic('play',20):'')+'התחל אימון '+k+'</button></div>'});
+    return h}
+  var tot=0,dn=0,vol=0;a.ex.forEach(function(e){e.sets.forEach(function(s){tot++;if(s.done){dn++;if(!s.warm)vol+=(Number(s.w)||0)*(Number(s.r)||0)}})});
+  var cur=(UI.exp==null)?firstOpen():UI.exp;
+  var h='<div class="sticky"><div class="row sp"><button class="ib" data-act="quit" aria-label="יציאה מהאימון" style="border:1px solid var(--ln);background:var(--sf2);border-radius:22px">'+ic('x')+'</button>'
+   +'<div class="col g4" style="align-items:center"><span class="h2">אימון '+a.key+' · '+(a.key==='A'?'דחיפה':'משיכה')+'</span><span class="sm mu" id="hdrSub">סט '+Math.min(dn+1,tot)+' מתוך '+tot+' · '+Math.round(vol).toLocaleString('he-IL')+' ק״ג נפח</span></div>'
+   +'<span class="chip" id="el" style="font-size:15px;font-weight:700;height:44px;padding:0 12px;direction:ltr">'+mmss((Date.now()-a.start)/1000)+'</span></div>'
+   +'<div class="row" style="margin-top:10px;gap:6px">'+S.cfg.settings.presets.map(function(p){return '<button class="btn s fl" style="padding:0;direction:ltr" data-act="rquick" data-s="'+p+'">⏱ '+mmss(p)+'</button>'}).join('')+'<button class="btn s fl" style="padding:0" data-act="rquick" data-s="0">סטופר</button></div>'
+   +'<div class="bar" style="margin-top:8px"><i id="hdrBar" style="width:'+(tot?dn/tot*100:0)+'%"></i></div></div>';
+  a.ex.forEach(function(e,i){h+=cardAct(e,i,cur===i)});
+  h+='<div class="row"><button class="btn fl" data-act="addset">+ הוסף סט</button><button class="btn pri fl" style="flex:2;height:52px;font-size:16px" data-act="finish">סיים אימון</button></div>';
+  return h}
+function firstOpen(){var a=S.active;for(var i=0;i<a.ex.length;i++)if(a.ex[i].sets.some(function(s){return !s.done}))return i;return a.ex.length-1}
+function cardAct(e,i,open){
+  var a=S.active,L=getL(e.id)||{n:e.n,prim:[],sec:[],note:''},dn=e.sets.filter(function(s){return s.done}).length,all=dn===e.sets.length;
+  var tgt=(e.entry.warm?'חימום + ':'')+e.entry.sets+' סטים · '+esc(e.entry.reps)+' חזרות · מנוחה '+e.entry.rest+' שנ׳';
+  var head='<button class="row sp" data-act="exp" data-i="'+i+'" style="width:100%;text-align:start;gap:8px;align-items:flex-start"><div class="col g4 fl"><span class="h2" style="font-size:16px">'+esc(e.n)+'</span><span class="sm mu">'+tgt+'</span></div><span class="chip '+(all?'ok':(open?'p':''))+'">'+(all?'הושלם ✓':(i+1)+' מתוך '+a.ex.length)+'</span></button>';
+  if(!open)return '<div class="card">'+head+'</div>';
+  var last=lastOf(e.id),wi=0,firstUndone=-1;
+  e.sets.forEach(function(s,j){if(!s.done&&firstUndone<0)firstUndone=j});
+  var g='<div class="sets"><span class="h">סט</span><span class="h">קודם</span><span class="h">ק״ג</span><span class="h">חזרות</span><span></span>';
+  e.sets.forEach(function(s,j){
+    var pv='–';if(last){var ps=s.warm?last.warm[0]:last.work[wi];if(ps)pv=fmt(ps.w)+'×'+ps.r}
+    var label=s.warm?'ח':String(wi+1);if(!s.warm)wi++;
+    var cur=j===firstUndone,cl='si'+(cur?' cur':'')+(s.warm?' wm':'');
+    g+='<span class="n'+(s.warm?' w':'')+(cur?' cur':'')+'">'+label+'</span><span class="pv">'+pv+'</span>'
+     +'<input class="'+cl+'" inputmode="decimal" data-bind="set" data-i="'+i+'" data-j="'+j+'" data-f="w" value="'+(s.w===''?'':esc(fmt(s.w)))+'" placeholder="0" aria-label="משקל סט '+label+'"'+(s.done?' disabled':'')+'>'
+     +'<input class="'+cl+'" inputmode="numeric" data-bind="set" data-i="'+i+'" data-j="'+j+'" data-f="r" value="'+(s.r===''?'':esc(s.r))+'" placeholder="0" aria-label="חזרות סט '+label+'"'+(s.done?' disabled':'')+'>'
+     +'<button class="chk'+(s.done?' on':'')+(s.warm?' wm':'')+'" data-act="chk" data-i="'+i+'" data-j="'+j+'" aria-pressed="'+(!!s.done)+'" aria-label="סמן סט '+label+' כבוצע">'+ic('check')+'</button>'});
+  g+='</div>';
+  var chips='<div class="row wr"><button class="btn s" data-act="swap" data-i="'+i+'">'+ic('swap',16)+'החלף תרגיל</button><button class="btn s" data-act="note" data-i="'+i+'">'+ic('note',16)+'הערה</button><button class="btn s" data-act="fillprev" data-i="'+i+'">'+ic('redo',16)+'כמו בפעם הקודמת</button></div>';
+  var info='<div class="col g4">'+(L.img?'<div class="imgs"><img loading="lazy" alt="תחילת וסוף התנועה" src="img/'+L.id+'.jpg" onerror="this.style.display=\'none\'"></div>':'')+(L.note?'<span class="sm mu">'+esc(L.note)+'</span>':'')+(e.note?'<span class="sm" style="color:var(--bl)">הערה: '+esc(e.note)+'</span>':'')+(e.entry.warm?'<span class="xs mu">ח = סט חימום, לא נספר בנפח ובשיאים</span>':'')+(e.prog?'<span class="chip ok" style="align-self:flex-start;padding:3px 12px;font-size:13px">'+esc(e.hint)+'</span>':'')+'</div>';
+  var rm=e.sets.length>1&&!e.sets[e.sets.length-1].done?'<button class="btn s" data-act="rmset" data-i="'+i+'">הסר סט אחרון</button>':'';
+  return '<div class="card col">'+head+g+chips+info+(rm?'<div>'+rm+'</div>':'')+'</div>'}
+
+function vLib(){
+  var l=UI.lib,lib=S.cfg.lib,inPlan=function(x){return planBadge(x.id).length>0};
+  var h='<div class="row sp" style="min-height:48px"><div class="col g4"><span class="h1">ספריית תרגילים</span><span class="sm mu">'+lib.length+' תרגילים · '+lib.filter(inPlan).length+' בתוכנית שלך</span></div><button class="ib" data-act="newex" aria-label="צור תרגיל משלך" style="background:var(--ac);color:var(--acink);border-radius:22px">'+ic('plus')+'</button></div>';
+  h+='<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="'+(l.view==='all'?'on':'')+'" data-act="libview" data-v="all">כל התרגילים · '+lib.length+'</button><button class="'+(l.view==='plan'?'on':'')+'" data-act="libview" data-v="plan">בתוכנית שלי · '+lib.filter(inPlan).length+'</button></div>';
+  h+='<div class="row" style="position:relative"><span class="mu" style="position:absolute;inset-inline-start:14px;display:flex">'+ic('search',18)+'</span><input class="fld" data-bind="libq" id="libq" placeholder="חפש תרגיל, שריר או ציוד" value="'+esc(l.q)+'" style="padding-inline-start:42px;font-weight:500"></div>';
+  h+='<div class="pills"><button class="pill'+(l.g==='all'?' on':'')+'" data-act="libg" data-g="all">הכל</button>'+GROUPS.map(function(g){var n=lib.filter(function(x){return x.prim.some(function(p){return MU[p][1]===g[0]})}).length;return '<button class="pill'+(l.g===g[0]?' on':'')+'" data-act="libg" data-g="'+g[0]+'">'+g[1]+' · '+n+'</button>'}).join('')+'</div>';
+  h+='<div class="col" id="liblist">'+libList(l)+'</div>';
+  return h}
+function filterLib(q,g,view){
+  q=(q||'').trim();
+  return S.cfg.lib.filter(function(x){
+    if(view==='plan'&&!planBadge(x.id).length)return false;
+    if(g&&g!=='all'&&!x.prim.some(function(p){return MU[p][1]===g}))return false;
+    if(q){var hay=x.n+' '+EQ[x.eq]+' '+x.prim.concat(x.sec).map(function(p){return MU[p][0]}).join(' ');if(hay.indexOf(q)<0)return false}
+    return true})}
+function libList(l){
+  var items=filterLib(l.q,l.g,l.view);
+  if(!items.length)return '<p class="empty">לא נמצאו תרגילים. אפשר ליצור תרגיל חדש בכפתור +.</p>';
+  return items.map(function(x){var b=planBadge(x.id);
+    return '<div class="lib">'+thumb(x)+'<div class="fl col" style="gap:5px"><span class="b">'+esc(x.n)+'</span><div class="row wr" style="gap:6px">'+muChips(x)+'<span class="chip">'+EQ[x.eq]+'</span></div></div>'
+     +(b.length?'<span class="chip ok" style="height:28px">באימון '+b.join('·')+'</span>':'<button class="btn s" data-act="addto" data-id="'+x.id+'" aria-label="הוסף לתוכנית את '+esc(x.n)+'">+ לתוכנית</button>')
+     +'<button class="ib" data-act="editex" data-id="'+x.id+'" aria-label="ערוך '+esc(x.n)+'">'+ic('pen')+'</button></div>'}).join('')}
+
+/* ---- charts ---- */
+function chart(pts,aria){
+  if(!pts.length)return '';
+  var W=330,H=170,L=38,R=14,T=22,B=26,vals=pts.map(function(p){return p.v}),lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
+  if(hi===lo){lo=lo-1;hi=hi+1}
+  var X=function(i){return L+(W-L-R)*(pts.length===1?.5:i/(pts.length-1))},Y=function(v){return T+(H-T-B)*(1-(v-lo)/(hi-lo))};
+  var path=pts.map(function(p,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)}).join(' ');
+  var area=path+' L'+X(pts.length-1).toFixed(1)+' '+(H-B)+' L'+X(0).toFixed(1)+' '+(H-B)+' Z';
+  var ticks=[lo,(lo+hi)/2,hi];
+  var grid=ticks.map(function(v){return '<line class="gr" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'"/><text x="'+(L-6)+'" y="'+(Y(v)+4).toFixed(1)+'" text-anchor="end">'+fmt(v)+'</text>'}).join('');
+  var dots=pts.map(function(p,i){return i===pts.length-1?'':'<circle class="dt" cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="3.5"/>'}).join('');
+  var lx=X(pts.length-1),ly=Y(pts[pts.length-1].v);
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(aria)+'">'+grid+'<path class="ar" d="'+area+'"/><path class="ln" d="'+path+'"/>'+dots
+   +'<circle class="en" cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="5"/><text class="el" x="'+lx.toFixed(1)+'" y="'+(ly-10).toFixed(1)+'" text-anchor="end">'+fmt(pts[pts.length-1].v)+'</text>'
+   +'<text x="'+L+'" y="'+(H-6)+'" text-anchor="start">'+esc(pts[0].l)+'</text><text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+esc(pts[pts.length-1].l)+'</text></svg>'}
+
+function vProg(){
+  var p=UI.prog,segs=[['ex','תרגיל'],['mus','שרירים'],['body','גוף'],['log','יומן']];
+  var h='<span class="h1" style="min-height:48px;line-height:48px">התקדמות</span><div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+segs.map(function(s){return '<button class="'+(p.seg===s[0]?'on':'')+'" data-act="pseg" data-s="'+s[0]+'">'+s[1]+'</button>'}).join('')+'</div>';
+  if(p.seg==='ex')h+=pEx();else if(p.seg==='mus')h+=pMus();else if(p.seg==='body')h+=pBody();else h+=pLog();
+  return h}
+function exIdsWithHistory(){var cnt={};S.ses.forEach(function(s){s.ex.forEach(function(e){cnt[e.id]=(cnt[e.id]||0)+1})});return Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})}
+function pEx(){
+  var ids=exIdsWithHistory();
+  if(!ids.length)return '<div class="card empty">עוד אין נתונים להצגה. אחרי כמה אימונים יופיעו כאן גרף משקל, 1RM משוער ושיאים לכל תרגיל.<br><br><button class="btn s" data-act="demo">טען נתוני דוגמה לצפייה</button></div>';
+  var p=UI.prog;if(!p.exId||ids.indexOf(p.exId)<0)p.exId=ids[0];
+  var pts=[],best=0,bestE=0,firstW=null,L=getL(p.exId);
+  S.ses.forEach(function(s){s.ex.forEach(function(e){if(e.id!==p.exId)return;var w=e.sets.filter(function(x){return !x.warm});if(!w.length)return;
+    var top=Math.max.apply(null,w.map(function(x){return Number(x.w)||0})),e1=Math.max.apply(null,w.map(function(x){return est1(x.w,x.r)})),vol=w.reduce(function(a,x){return a+(Number(x.w)||0)*(Number(x.r)||0)},0);
+    if(firstW==null)firstW=top;best=Math.max(best,top);bestE=Math.max(bestE,e1);
+    pts.push({l:shortDate(s.t),v:p.metric==='w'?top:p.metric==='e'?Math.round(e1*10)/10:vol,sets:w})})});
+  var last=pts[pts.length-1],delta=pts.length?(p.metric==='w'?last.v-pts[0].v:0):0;
+  var h='<select class="fld" data-bind="pex" aria-label="בחר תרגיל">'+ids.map(function(id){var l=getL(id);return '<option value="'+id+'"'+(id===p.exId?' selected':'')+'>'+esc(l?l.n:id)+'</option>'}).join('')+'</select>';
+  h+='<div class="pills">'+[['w','משקל עליון'],['e','1RM משוער'],['v','נפח']].map(function(m){return '<button class="pill'+(p.metric===m[0]?' on':'')+'" data-act="pmetric" data-m="'+m[0]+'">'+m[1]+'</button>'}).join('')+'</div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div class="tile"><span>שיא משקל</span><b>'+fmt(best)+' <span>ק״ג</span></b></div><div class="tile"><span>1RM משוער</span><b>'+fmt(Math.round(bestE*10)/10)+' <span>ק״ג</span></b></div><div class="tile" style="background:var(--oks)"><span style="color:var(--ok)">מאז '+esc(pts[0].l)+'</span><b style="color:var(--ok)">'+(delta>=0?'+':'')+fmt(delta)+' <span style="color:var(--ok)">ק״ג</span></b></div></div>';
+  h+='<div class="card">'+(pts.length>1?chart(pts,'גרף התקדמות ב'+(L?L.n:'')):'<p class="empty">צריך לפחות שני אימונים של התרגיל כדי להציג גרף.</p>')+'</div>';
+  h+='<div class="card">'+pts.slice(-5).reverse().map(function(x){return '<div class="exrow"><span>'+esc(x.l)+'</span><span class="sm mu" style="font-variant-numeric:tabular-nums">'+x.sets.map(function(s){return fmt(s.w)+'×'+s.r}).join(' · ')+'</span></div>'}).join('')+'</div>';
+  return h}
+function pMus(){
+  var p=UI.prog,now=new Date(),ws=wkStart(now),cnt,note;
+  if(p.mus==='week'){cnt=groupSets(sesInRange(ws,addDays(ws,7)))}
+  else if(p.mus==='last'){cnt=groupSets(sesInRange(addDays(ws,-7),ws))}
+  else{var t=groupSets(sesInRange(addDays(ws,-28),ws));cnt={};Object.keys(t).forEach(function(k){cnt[k]=Math.round(t[k]/4*10)/10})}
+  var max=Math.max(24,Math.max.apply(null,Object.keys(cnt).map(function(k){return cnt[k]}))),pc=function(v){return v/max*100};
+  var h='<div class="pills">'+[['week','השבוע'],['last','שבוע שעבר'],['avg','ממוצע 4 שבועות']].map(function(m){return '<button class="pill'+(p.mus===m[0]?' on':'')+'" data-act="pmus" data-m="'+m[0]+'">'+m[1]+'</button>'}).join('')+'</div>';
+  h+='<div class="card col g12"><div class="col g4"><span class="b">סטים ישירים בשבוע</span><span class="sm mu">האזור המסומן הוא טווח היעד להיפרטרופיה, 10 עד 20 סטים</span></div>'
+   +VGROUPS.map(function(g){var v=cnt[g[0]]||0,st=v>=10&&v<=20?['ביעד','ok']:(v<10?['מתחת ליעד','p']:['מעל היעד','bl']);
+     return '<div class="col g4"><div class="row sp"><span class="b">'+g[1]+'</span><span class="row"><span class="chip '+st[1]+'">'+st[0]+'</span><span class="b" style="min-width:22px;text-align:end;font-size:16px">'+fmt(v)+'</span></span></div>'
+      +'<div class="muc"><div class="band" style="right:'+pc(10)+'%;width:'+(pc(20)-pc(10))+'%"></div><div class="fill" style="width:'+pc(v)+'%;background:'+(st[1]==='ok'?'var(--ok)':st[1]==='p'?'var(--ac)':'var(--bl)')+'"></div></div></div>'}).join('')+'</div>';
+  h+='<p class="sm mu">הספירה לפי השריר העיקרי של כל תרגיל. סטי חימום לא נספרים.</p>';
+  return h}
+function pBody(){
+  var b=S.cfg.body.slice().sort(function(a,c){return a.d<c.d?-1:1});
+  var h='<div class="card col"><span class="b">שקילה חדשה</span><div class="row"><input class="fld" id="bodyKg" inputmode="decimal" placeholder="ק״ג" style="flex:1"><button class="btn pri" style="height:48px;font-size:15px" data-act="addbody">הוסף</button></div></div>';
+  if(!b.length)return h+'<p class="empty">עוד אין שקילות. הוסף שקילה כדי לראות גרף.</p>';
+  var pts=b.map(function(x){return {l:shortDate(x.d+'T12:00:00'),v:x.kg}});
+  h+='<div class="card">'+(pts.length>1?chart(pts,'גרף משקל גוף'):'<p class="empty">שקילה אחת נשמרה: '+fmt(b[0].kg)+' ק״ג. עוד שקילה והגרף יופיע.</p>')+'</div>';
+  h+='<div class="card">'+b.slice(-8).reverse().map(function(x){return '<div class="exrow"><span>'+esc(shortDate(x.d+'T12:00:00'))+'</span><span class="row"><span class="b">'+fmt(x.kg)+' ק״ג</span><button class="ib" style="width:36px;height:36px" data-act="delbody" data-d="'+x.d+'" aria-label="מחק שקילה">'+ic('trash')+'</button></span></div>'}).join('')+'</div>';
+  return h}
+function pLog(){
+  if(!S.ses.length)return '<div class="card empty">היומן ריק. אחרי האימון הראשון הוא יופיע כאן.<br><br><button class="btn s" data-act="demo">טען נתוני דוגמה לצפייה</button></div>';
+  return [].concat(S.ses).reverse().map(function(s){
+    var sets=s.ex.reduce(function(a,e){return a+e.sets.length},0),vol=s.ex.reduce(function(a,e){return a+e.sets.filter(function(x){return !x.warm}).reduce(function(b,x){return b+(Number(x.w)||0)*(Number(x.r)||0)},0)},0);
+    return '<div class="card col"><div class="row sp"><span class="b">אימון '+s.key+' · '+(s.key==='A'?'דחיפה':'משיכה')+(s.demo?' <span class="chip">דוגמה</span>':'')+'</span><span class="sm mu">'+new Date(s.t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+'</span></div>'
+     +'<div class="row sm mu" style="gap:14px"><span>'+s.ex.length+' תרגילים</span><span>'+sets+' סטים</span><span>'+Math.round(vol).toLocaleString('he-IL')+' ק״ג</span><span>'+(s.dur||0)+' דק׳</span></div>'
+     +'<details><summary style="color:var(--ac);font-weight:500;font-size:14px;cursor:pointer;min-height:32px;display:flex;align-items:center">הצג תרגילים</summary><div class="col" style="margin-top:6px">'+s.ex.map(function(e){return '<div class="exrow"><span>'+esc(e.n)+(e.note?' <span class="xs" style="color:var(--bl)">('+esc(e.note)+')</span>':'')+'</span><span class="sm mu" style="font-variant-numeric:tabular-nums">'+e.sets.map(function(x){return (x.warm?'ח ':'')+fmt(x.w)+'×'+x.r}).join(' · ')+'</span></div>'}).join('')
+     +(s.note?'<p class="sm">'+esc(s.note)+'</p>':'')+'<button class="btn s bad" data-act="delses" data-id="'+s.id+'">מחק אימון</button></div></details></div>'}).join('')}
+
+function sw(on,act,extra){return '<button class="sw'+(on?' on':'')+'" data-act="'+act+'" '+(extra||'')+' role="switch" aria-checked="'+(!!on)+'"><i></i></button>'}
+function vMore(){
+  var st=S.cfg.settings,h='<span class="h1" style="min-height:48px;line-height:48px">עוד</span>';
+  h+='<div class="card col"><span class="h2">התוכנית שלי</span><span class="sm mu">עריכת אימון A ו־B: הוספה, הסרה, סדר, חימום, סטים, חזרות ומנוחה.</span><button class="btn" data-act="plan">ערוך תוכנית</button></div>';
+  h+='<div class="card col g12"><span class="h2">מנוחה והגדרות</span>'
+   +'<div><label class="lbl" for="sPre">זמני מנוחה מהירים (שניות)</label><div class="row">'+[0,1,2].map(function(i){return '<input class="fld" id="sPre'+i+'" inputmode="numeric" data-bind="spre" data-i="'+i+'" value="'+st.presets[i]+'" aria-label="זמן מנוחה '+(i+1)+'" style="text-align:center">'}).join('')+'</div></div>'
+   +'<div class="row"><div class="fl"><label class="lbl" for="sEx">בין תרגילים (שניות)</label><input class="fld" id="sEx" inputmode="numeric" data-bind="sex" value="'+st.exRest+'"></div><div class="fl"><label class="lbl" for="sGoal">יעד אימונים בשבוע</label><input class="fld" id="sGoal" inputmode="numeric" data-bind="sgoal" value="'+st.goal+'"></div></div>'
+   +'<div class="row sp"><span class="col g4"><span>הפעל מנוחה אוטומטית אחרי סימון סט</span><span class="xs mu">כשכבוי, מפעילים מנוחה ידנית מכפתורי הזמן בראש האימון</span></span>'+sw(st.auto,'tauto')+'</div>'
+   +'<div class="row sp"><span>צליל ורטט בסוף המנוחה</span>'+sw(st.sound,'tsound')+'</div>'
+   +'<div><span class="lbl">מראה</span><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+[['dark','כהה'],['light','בהיר'],['auto','לפי המכשיר']].map(function(t){return '<button class="'+(st.theme===t[0]?'on':'')+'" data-act="theme" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div></div></div>';
+  h+='<div class="card col"><span class="h2">נתונים</span><span class="sm mu">'+(SYNC==='cloud'?'האימונים נשמרים פרטית בחשבון שלך ומופיעים בכל מכשיר.':'האימונים נשמרים רק במכשיר הזה. כדאי להוריד קובץ גיבוי מדי פעם.')+'</span>'
+   +'<div class="row wr"><button class="btn s" data-act="export">הורד קובץ גיבוי</button><button class="btn s" data-act="expText">העתק גיבוי כטקסט</button><button class="btn s" data-act="import">ייבוא גיבוי</button></div>'
+   +'<div class="row wr"><button class="btn s" data-act="demo">טען נתוני דוגמה</button><button class="btn s" data-act="undemo">מחק נתוני דוגמה</button></div>'
+   +'<button class="btn s bad" data-act="reset">מחק את כל הנתונים</button></div>';
+  return h}
+
+var VIEWS={home:vHome,workout:vWorkout,lib:vLib,prog:vProg,more:vMore};
+var TABS=[['home','בית','home'],['workout','אימון','dumb'],['lib','תרגילים','list'],['prog','התקדמות','trend'],['more','עוד','dots']];
+
+/* ================= rest ================= */
+var AC=null;
+function unlockAudio(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function beep(){
+  if(!S.cfg.settings.sound)return;
+  try{if(AC){[0,.25,.5].forEach(function(t){var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.15)})}}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
+function startRest(mode,total,i,j){
+  var now=Date.now();
+  S.active.rest={mode:mode,total:total,t0:now,end:now+total*1000,free:false,done:false,min:false,i:i,j:j};
+  saveActive()}
+function restRemain(r){return r.free?(Date.now()-r.t0)/1000:(r.end-Date.now())/1000}
+function vRestOv(){
+  var r=S.active&&S.active.rest;if(!r||r.min)return '';
+  var st=S.cfg.settings,presets=st.presets.concat([]),rem=restRemain(r),a=S.active,e=a.ex[r.i]||a.ex[0];
+  var CIRC=653.45,frac=r.free?1:Math.max(0,Math.min(1,rem/r.total)),col=r.done?'var(--ok)':(r.mode==='sets'?'var(--ac)':'var(--bl)');
+  var nextInfo='';
+  if(r.mode==='sets'){var nj=-1;for(var k=0;k<e.sets.length;k++)if(!e.sets[k].done){nj=k;break}
+    if(nj>=0){var ns=e.sets[nj],wi=0;for(var q=0;q<nj;q++)if(!e.sets[q].warm)wi++;
+      nextInfo='<span class="xs mu">הסט הבא · '+(ns.warm?'חימום':'סט עבודה '+(wi+1)+' מתוך '+e.entry.sets)+'</span><span class="h2" style="font-size:18px">'+(ns.w===''?'—':fmt(ns.w))+' ק״ג × '+esc(e.entry.reps)+'</span>'}
+  }else{var ne=a.ex[r.i+1];if(ne){var L=getL(ne.id);nextInfo='<span class="xs" style="color:var(--bl);font-weight:700">התרגיל הבא · '+(r.i+2)+' מתוך '+a.ex.length+'</span><span class="h2" style="font-size:18px">'+esc(ne.n)+'</span><span class="sm mu">'+(ne.entry.warm?'חימום + ':'')+ne.entry.sets+' סטים · '+esc(ne.entry.reps)+' חזרות · מנוחה '+ne.entry.rest+' שנ׳</span>'+(L&&L.note?'<span class="sm mu">'+esc(L.note)+'</span>':'')}}
+  var h='<div class="ov"><div class="row sp"><span class="b">מנוחה</span><button class="btn s" data-act="rmin">'+ic('min',16)+'חזרה לאימון</button></div>'
+   +'<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="'+(r.mode==='sets'?'on':'')+'" data-act="rmode" data-m="sets">בין סטים</button><button class="'+(r.mode==='exercise'?'on':'')+'" data-act="rmode" data-m="exercise">בין תרגילים</button></div>'
+   +'<span class="sm mu" style="text-align:center">'+esc(e.n)+'</span>'
+   +'<div class="row" style="justify-content:center;gap:12px"><button class="btn" style="width:64px;height:64px;border-radius:32px;padding:0;direction:ltr" data-act="radd" data-s="-15" aria-label="הפחת 15 שניות">−15</button>'
+   +'<div style="position:relative;width:190px;height:190px;display:grid;place-items:center"><svg aria-hidden="true" width="190" height="190" viewBox="0 0 240 240" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="120" cy="120" r="104" fill="none" stroke="var(--ln)" stroke-width="12"/><circle id="rRing" cx="120" cy="120" r="104" fill="none" stroke="'+col+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(CIRC*frac).toFixed(1)+' '+CIRC+'"/></svg>'
+   +'<div class="col g4" style="align-items:center"><span id="rT" style="font-size:52px;font-weight:800;line-height:1;direction:ltr;font-variant-numeric:tabular-nums">'+mmss(r.free?rem:Math.max(0,rem))+'</span><span class="sm mu" id="rOf">'+(r.free?'סטופר חופשי':(r.done?'הזמן הסתיים':'מתוך '+mmss(r.total)))+'</span></div></div>'
+   +'<button class="btn" style="width:64px;height:64px;border-radius:32px;padding:0;direction:ltr" data-act="radd" data-s="15" aria-label="הוסף 15 שניות">+15</button></div>'
+   +'<div><div class="row sp" style="margin-bottom:6px"><span class="b sm">משך המנוחה</span><span class="xs mu">מומלץ: '+mmss(r.mode==='sets'?e.entry.rest:st.exRest)+'</span></div>'
+   +'<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">'+presets.map(function(p){var on=!r.free&&r.total===p;return '<button class="btn" style="padding:0;direction:ltr;'+(on?'background:var(--ac);border-color:var(--ac);color:var(--acink)':'')+'" data-act="rpre" data-s="'+p+'">'+mmss(p)+'</button>'}).join('')+'<button class="btn" style="padding:0;border-style:dashed" data-act="rfocus">ידני</button></div></div>'
+   +'<div class="card col" id="rManual" style="padding:12px 14px"><span class="b sm">מנוחה ידנית</span><div class="row"><div class="row fl" style="gap:6px"><input class="fld" id="mMin" inputmode="numeric" placeholder="0" aria-label="דקות" style="text-align:center"><span class="xs mu">דק׳</span></div><span class="b mu">:</span><div class="row fl" style="gap:6px"><input class="fld" id="mSec" inputmode="numeric" placeholder="0" aria-label="שניות" style="text-align:center"><span class="xs mu">שנ׳</span></div><button class="btn" data-act="rset">קבע</button></div>'
+   +'<div class="row sp"><span class="sm">סטופר חופשי, אני לוחץ כשאני מוכן</span>'+sw(r.free,'rfree')+'</div></div>'
+   +(nextInfo?'<div class="card col g4" style="padding:10px 14px">'+nextInfo+'</div>':'')
+   +'<div style="flex:1"></div><button class="btn pri" data-act="rskip">'+(r.done?'המשך':'אני מוכן, דלג על המנוחה')+'</button></div>';
+  return h}
+function vMini(){
+  var r=S.active&&S.active.rest;if(!r||!r.min)return '';
+  return '<button class="mini" data-act="rmax" aria-label="פתח את דף המנוחה"><span class="t" id="mT">'+mmss(Math.max(0,restRemain(r)))+'</span><span class="fl sm" style="text-align:start;opacity:.8">'+(r.done?'המנוחה הסתיימה':'מנוחה')+'</span><span class="btn s" style="pointer-events:none">פתח</span></button>'}
+function tickRest(){
+  var a=S.active,r=a&&a.rest;if(!r)return;
+  var rem=restRemain(r),t=$('#rT'),m=$('#mT'),ring=$('#rRing');
+  if(t)t.textContent=mmss(r.free?rem:Math.max(0,rem));
+  if(m)m.textContent=mmss(Math.max(0,rem));
+  if(ring&&!r.free)ring.setAttribute('stroke-dasharray',(653.45*Math.max(0,Math.min(1,rem/r.total))).toFixed(1)+' 653.45');
+  if(!r.free&&rem<=0&&!r.done){r.done=true;beep();saveActive();render()}}
+function tickEl(){var a=S.active,el=$('#el');if(a&&el)el.textContent=mmss((Date.now()-a.start)/1000)}
+
+/* ================= sheets ================= */
+function sheetWrap(inner,tall){return '<div class="shade" data-act="shade"><div class="sheet'+(tall?' tall':'')+'" role="dialog" aria-modal="true"><span class="grab"></span>'+inner+'</div></div>'}
+function chipRow(items,sel,act,multi){return '<div class="row wr" style="gap:6px">'+items.map(function(it){var on=multi?sel.indexOf(it[0])>=0:sel===it[0];return '<button class="pill'+(on?' on':'')+'" data-act="'+act+'" data-v="'+it[0]+'">'+esc(it[1])+'</button>'}).join('')+'</div>'}
+function vSheet(){
+  var sh=UI.sheet;if(!sh)return '';
+  var t=sh.t,h='';
+  if(t==='confirm'){return sheetWrap('<span class="h2">'+esc(sh.msg)+'</span><div class="row"><button class="btn fl" data-act="close">ביטול</button><button class="btn pri fl" style="height:52px" data-act="confirmok">'+esc(sh.ok||'אישור')+'</button></div>')}
+  if(t==='note'){return sheetWrap('<span class="h2">הערה לתרגיל</span><textarea class="fld" id="noteTx" placeholder="למשל: הכתף הרגישה, להוריד משקל">'+esc(sh.text||'')+'</textarea><div class="row"><button class="btn fl" data-act="close">ביטול</button><button class="btn pri fl" style="height:52px" data-act="notesave">שמור</button></div>')}
+  if(t==='finish'){var s=sh.sum;
+    h='<span class="h2">סיכום אימון</span><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div class="tile"><b>'+s.dur+'</b><span>דקות</span></div><div class="tile"><b>'+s.sets+'</b><span>סטים</span></div><div class="tile"><b>'+Math.round(s.vol).toLocaleString('he-IL')+'</b><span>ק״ג נפח</span></div></div>';
+    if(s.prs.length)h+='<div class="col g4"><span class="b">שיאים חדשים</span>'+s.prs.map(function(p){return '<div class="row sp card" style="padding:10px 12px"><span>'+esc(p.n)+'</span><span class="chip ok">'+fmt(p.w)+' ק״ג (קודם '+fmt(p.was)+')</span></div>'}).join('')+'</div>';
+    h+='<label class="lbl" for="finNote" style="margin:0">הערה לאימון (לא חובה)</label><textarea class="fld" id="finNote" placeholder="איך היה?"></textarea><div class="row"><button class="btn fl" data-act="close">חזרה לאימון</button><button class="btn pri fl" style="height:52px" data-act="finsave">שמור אימון</button></div>';
+    return sheetWrap(h)}
+  if(t==='swap'){
+    var cur=sh.cur,cl=getL(cur);
+    h='<div class="col g4"><span class="h2">החלף את '+esc(cl?cl.n:'')+'</span><span class="sm mu">'+(sh.all?'כל התרגילים בספרייה':'תרגילים שעובדים את אותו שריר')+'</span></div>'
+     +'<div class="row" style="position:relative"><span class="mu" style="position:absolute;inset-inline-start:14px;display:flex">'+ic('search',18)+'</span><input class="fld" id="swq" data-bind="swq" placeholder="חפש תרגיל" value="'+esc(sh.q||'')+'" style="padding-inline-start:42px;font-weight:500"></div>'
+     +'<div class="row wr"><button class="pill'+(sh.all?'':' on')+'" data-act="swall" data-v="0">אותו שריר</button><button class="pill'+(sh.all?' on':'')+'" data-act="swall" data-v="1">כל הספרייה</button></div>'
+     +'<div class="col" id="swlist">'+swapList(sh)+'</div>';
+    if(sh.scope==='active')h+='<div><span class="lbl">החלפה</span><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="'+(sh.perm?'':'on')+'" data-act="swperm" data-v="0">רק באימון הזה</button><button class="'+(sh.perm?'on':'')+'" data-act="swperm" data-v="1">לתמיד בתוכנית</button></div><span class="xs mu" style="display:block;margin-top:6px">סטים, חזרות ומנוחה נלקחים מברירת המחדל של התרגיל החדש.</span></div>';
+    h+='<div class="row"><button class="btn fl" data-act="close">ביטול</button><button class="btn pri fl" style="height:52px" id="swok" data-act="swok"'+(sh.sel?'':' disabled')+'>החלף תרגיל</button></div>';
+    return sheetWrap(h,true)}
+  if(t==='pick'){
+    h='<div class="col g4"><span class="h2">הוסף תרגיל לאימון '+sh.key+'</span></div><div class="row" style="position:relative"><span class="mu" style="position:absolute;inset-inline-start:14px;display:flex">'+ic('search',18)+'</span><input class="fld" id="pkq" data-bind="pkq" placeholder="חפש תרגיל" value="'+esc(sh.q||'')+'" style="padding-inline-start:42px;font-weight:500"></div>'
+     +'<div class="pills"><button class="pill'+(sh.g==='all'?' on':'')+'" data-act="pkg" data-g="all">הכל</button>'+GROUPS.map(function(g){return '<button class="pill'+(sh.g===g[0]?' on':'')+'" data-act="pkg" data-g="'+g[0]+'">'+g[1]+'</button>'}).join('')+'</div><div class="col" id="pklist">'+pickList(sh)+'</div><button class="btn" data-act="pickclose">סגור</button>';
+    return sheetWrap(h,true)}
+  if(t==='addto'){var L=getL(sh.id);
+    return sheetWrap('<span class="h2">הוסף את '+esc(L.n)+' לתוכנית</span><div class="row"><button class="btn pri fl" style="height:52px" data-act="addok" data-k="A">אימון A</button><button class="btn pri fl" style="height:52px" data-act="addok" data-k="B">אימון B</button></div><button class="btn" data-act="close">ביטול</button>')}
+  if(t==='edit'){var d=sh.d,isNew=!sh.id;
+    var mus=Object.keys(MU).map(function(k){return [k,MU[k][0]]});
+    h='<div class="row sp"><button class="ib" data-act="close" aria-label="סגור">'+ic('x')+'</button><span class="h2">'+(isNew?'תרגיל חדש':'עריכת תרגיל')+'</span><button class="btn pri" style="height:44px;font-size:15px;padding:0 18px" data-act="exsave">שמור</button></div>'
+     +'<div><label class="lbl" for="dN">שם התרגיל</label><input class="fld" id="dN" data-bind="dn" value="'+esc(d.n)+'"></div>'
+     +'<div><span class="lbl">שרירים עיקריים</span>'+chipRow(mus,d.prim,'dprim',true)+'</div>'
+     +'<div><span class="lbl">שרירים משניים</span>'+chipRow(mus,d.sec,'dsec',true)+'</div>'
+     +'<div><span class="lbl">ציוד</span>'+chipRow(Object.keys(EQ).map(function(k){return [k,EQ[k]]}),d.eq,'deq',false)+'</div>'
+     +'<div class="row"><div class="fl"><label class="lbl" for="dS">סטים</label><input class="fld" id="dS" inputmode="numeric" data-bind="dsets" value="'+esc(d.sets)+'" style="text-align:center"></div><div class="fl"><label class="lbl" for="dR">חזרות</label><input class="fld" id="dR" data-bind="dreps" value="'+esc(d.reps)+'" style="text-align:center"></div><div class="fl"><label class="lbl" for="dRe">מנוחה (שנ׳)</label><input class="fld" id="dRe" inputmode="numeric" data-bind="drest" value="'+esc(d.rest)+'" style="text-align:center"></div></div>'
+     +'<div><label class="lbl" for="dNote">הערות ודגשים</label><textarea class="fld" id="dNote" data-bind="dnote">'+esc(d.note)+'</textarea></div>'
+     +(isNew?'':'<button class="btn bad" data-act="exdel">מחק תרגיל</button>');
+    return sheetWrap(h,true)}
+  if(t==='plan'){
+    var k=sh.key,p=S.cfg.plan[k];
+    h='<div class="row sp"><button class="ib" data-act="close" aria-label="סגור">'+ic('x')+'</button><span class="h2">התוכנית שלי</span><span style="width:44px"></span></div>'
+     +'<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+['A','B'].map(function(x){return '<button class="'+(k===x?'on':'')+'" data-act="plkey" data-k="'+x+'">אימון '+x+' · '+(x==='A'?'דחיפה':'משיכה')+'</button>'}).join('')+'</div>'
+     +p.map(function(e,i){var L=getL(e.id),ed=sh.edit===i;
+       var row='<div class="card col" style="padding:10px 12px"><div class="row sp"><div class="col g4 fl"><span class="b">'+(i+1)+'. '+esc(L?L.n:'?')+'</span><span class="sm mu">'+(e.warm?'חימום + ':'')+e.sets+'×'+esc(e.reps)+' · מנוחה '+e.rest+' שנ׳</span></div></div>'
+        +'<div class="row" style="justify-content:flex-end;gap:0"><button class="ib" data-act="plup" data-i="'+i+'" aria-label="הזז למעלה">'+ic('up')+'</button><button class="ib" data-act="pldn" data-i="'+i+'" aria-label="הזז למטה">'+ic('down')+'</button><button class="ib" data-act="pled" data-i="'+i+'" aria-label="ערוך סטים וזמני מנוחה">'+ic('pen')+'</button><button class="ib" data-act="plsw" data-i="'+i+'" aria-label="החלף תרגיל">'+ic('swap')+'</button><button class="ib" data-act="plrm" data-i="'+i+'" aria-label="הסר מהתוכנית">'+ic('trash')+'</button></div>';
+       if(ed){var d=sh.d;row+='<div class="col" style="border-top:1px solid var(--ln);padding-top:10px"><div class="row"><div class="fl"><label class="lbl" for="eS">סטים</label><input class="fld" id="eS" inputmode="numeric" data-bind="esets" value="'+esc(d.sets)+'" style="text-align:center"></div><div class="fl"><label class="lbl" for="eR">חזרות</label><input class="fld" id="eR" data-bind="ereps" value="'+esc(d.reps)+'" style="text-align:center"></div><div class="fl"><label class="lbl" for="eRe">מנוחה (שנ׳)</label><input class="fld" id="eRe" inputmode="numeric" data-bind="erest" value="'+esc(d.rest)+'" style="text-align:center"></div></div>'
+         +'<div class="row sp"><span>סט חימום לפני התרגיל</span>'+sw(d.warm,'ewarm')+'</div><div class="row"><button class="btn fl" data-act="plcancel">ביטול</button><button class="btn pri fl" style="height:48px;font-size:15px" data-act="plsave">שמור</button></div></div>'}
+       return row+'</div>'}).join('')
+     +'<button class="btn" data-act="pladd">+ הוסף תרגיל</button>';
+    return sheetWrap(h,true)}
+  if(t==='export'){return sheetWrap('<span class="h2">גיבוי נתונים</span><span class="sm mu">העתק את הטקסט ושמור אותו במקום בטוח.</span><textarea class="fld" id="expTx" readonly style="min-height:160px;font-size:12px;direction:ltr;text-align:left">'+esc(JSON.stringify({cfg:S.cfg,ses:S.ses}))+'</textarea><div class="row"><button class="btn fl" data-act="close">סגור</button><button class="btn pri fl" style="height:52px" data-act="copyexp">העתק</button></div>')}
+  if(t==='import'){return sheetWrap('<span class="h2">ייבוא גיבוי</span><span class="sm mu">בחר קובץ גיבוי או הדבק כאן טקסט גיבוי. הנתונים הקיימים יוחלפו.</span><input type="file" id="impFile" class="fld" accept=".json,application/json,text/plain" style="padding:10px;font-weight:500" aria-label="קובץ גיבוי"><textarea class="fld" id="impTx" style="min-height:160px;font-size:12px;direction:ltr;text-align:left"></textarea><div class="row"><button class="btn fl" data-act="close">ביטול</button><button class="btn pri fl" style="height:52px" data-act="impok">טען</button></div>')}
+  return ''}
+function swapList(sh){
+  var cl=getL(sh.cur),q=(sh.q||'').trim();
+  var items=S.cfg.lib.filter(function(x){
+    if(x.id===sh.cur)return false;
+    if(!sh.all&&cl&&!x.prim.some(function(p){return cl.prim.indexOf(p)>=0}))return false;
+    if(q&&(x.n+' '+EQ[x.eq]).indexOf(q)<0)return false;return true});
+  if(!items.length)return '<p class="empty">אין תרגילים מתאימים. נסה "כל הספרייה".</p>';
+  return items.map(function(x){return '<button class="lib'+(sh.sel===x.id?' sel':'')+'" data-act="swpick" data-id="'+x.id+'" style="text-align:start;width:100%">'+thumb(x)+'<div class="fl col" style="gap:5px"><span class="b">'+esc(x.n)+'</span><div class="row wr" style="gap:6px">'+muChips(x)+'<span class="chip">'+EQ[x.eq]+'</span>'+(lastOf(x.id)?'<span class="chip">בוצע לאחרונה</span>':'')+'</div></div><span style="width:24px;height:24px;border-radius:12px;display:grid;place-items:center;'+(sh.sel===x.id?'background:var(--ac);color:var(--acink)':'border:1.5px solid var(--mu)')+'">'+(sh.sel===x.id?ic('check',14):'')+'</span></button>'}).join('')}
+function pickList(sh){
+  var items=filterLib(sh.q,sh.g,'all');if(!items.length)return '<p class="empty">לא נמצאו תרגילים.</p>';
+  return items.map(function(x){var inK=S.cfg.plan[sh.key].some(function(e){return e.id===x.id});
+    return '<button class="lib" data-act="pkadd" data-id="'+x.id+'" style="text-align:start;width:100%"'+(inK?' disabled':'')+'>'+thumb(x)+'<div class="fl col" style="gap:5px"><span class="b">'+esc(x.n)+'</span><div class="row wr" style="gap:6px">'+muChips(x)+'<span class="chip">'+EQ[x.eq]+'</span></div></div>'+(inK?'<span class="chip ok">כבר באימון</span>':'<span class="chip p">+ הוסף</span>')+'</button>'}).join('')}
+
+/* ================= render ================= */
+function applyTheme(){var t=S.cfg.settings.theme,r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t)}
+function navRender(){$('#nav').innerHTML=TABS.map(function(t){return '<button class="'+(UI.tab===t[0]?'on':'')+'" data-act="tab" data-t="'+t[0]+'" aria-label="'+t[1]+'">'+ic(t[2])+t[1]+'</button>'}).join('')}
+function render(){
+  var m=$('#main'),sc=m.scrollTop;
+  applyTheme();
+  m.innerHTML=VIEWS[UI.tab]();
+  m.scrollTop=sc;
+  navRender();
+  $('#mini').innerHTML=vMini();
+  $('#ov').innerHTML=vRestOv();
+  $('#sheet').innerHTML=vSheet();
+  keepAwake();
+}
+/* מסך דלוק בזמן אימון פעיל */
+var WL=null,WLwarned=false;
+function keepAwake(){
+  var want=!!S.active&&document.visibilityState==='visible';
+  if(want&&!WL){
+    if(!('wakeLock' in navigator)){if(!WLwarned){WLwarned=true;toast('המכשיר לא מאפשר להשאיר את המסך דלוק')}return}
+    WL='pending';
+    navigator.wakeLock.request('screen').then(function(l){WL=l;l.addEventListener('release',function(){if(WL===l)WL=null})},function(){WL=null;if(!WLwarned){WLwarned=true;toast('לא הצלחתי להשאיר את המסך דלוק')}});
+  }else if(!want&&WL&&WL!=='pending'){WL.release().catch(function(){});WL=null}}
+document.addEventListener('visibilitychange',keepAwake);
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(TM.toast);TM.toast=setTimeout(function(){t.classList.remove('on')},2200)}
+function go(tab){UI.tab=tab;UI.sheet=null;render();$('#main').scrollTop=0}
+function confirmDlg(msg,fn,ok){UI.sheet={t:'confirm',msg:msg,fn:fn,ok:ok};render()}
+
+/* ================= actions ================= */
+function startWorkout(k){
+  if(!S.active){
+    var ex=[];S.cfg.plan[k].forEach(function(e,i){var a=mkAct(e,i);if(a)ex.push(a)});
+    S.active={key:k,start:Date.now(),ex:ex,rest:null,u:Date.now()};UI.exp=null;saveActive()}
+  UI.homeKey=null;go('workout')}
+function demoData(){
+  var base={db:16,bar:40,cable:35,mach:40,bw:0},k,i,list=[],cnt={},now=new Date();
+  for(i=0;i<12;i++){
+    k=i%2?'B':'A';var d=addDays(now,-Math.round((12-i)*2.3)-1);d.setHours(18,0,0,0);
+    var ex=S.cfg.plan[k].map(function(e){
+      var L=getL(e.id);if(!L)return null;var occ=cnt[e.id]||0;cnt[e.id]=occ+1;
+      var b=({x3:22,x4:20,x51:16,x62:8,x97:30,x26:55,x39:50,x73:20,x76:25,x81:12})[e.id];if(b==null)b=base[L.eq];
+      var w=b+Math.floor(occ/2)*stepOf(L.eq),hi=repHi(e.reps),r1=hi-(occ%2?0:2),sets=[];
+      if(e.warm)sets.push({w:Math.round(w*0.6*2)/2,r:12,warm:true});
+      for(var s=0;s<e.sets;s++)sets.push({w:w,r:Math.max(1,s===e.sets-1?r1-1:r1),warm:false});
+      return {id:e.id,n:L.n,note:'',sets:sets}}).filter(Boolean);
+    list.push({id:'demo'+i,t:d.toISOString(),key:k,name:'אימון '+k,dur:45+(i%4)*3,note:'',ex:ex,demo:true})}
+  list.forEach(function(s){if(!S.ses.some(function(x){return x.id===s.id})){S.ses.push(s);saveSes(s)}});sortSes();lsWrite()}
+function recalcHdr(){
+  var a=S.active;if(!a)return;var tot=0,dn=0,vol=0;
+  a.ex.forEach(function(e){e.sets.forEach(function(s){tot++;if(s.done){dn++;if(!s.warm)vol+=(Number(s.w)||0)*(Number(s.r)||0)}})});
+  var sub=$('#hdrSub'),bar=$('#hdrBar');
+  if(sub)sub.textContent='סט '+Math.min(dn+1,tot)+' מתוך '+tot+' · '+Math.round(vol).toLocaleString('he-IL')+' ק״ג נפח';
+  if(bar)bar.style.width=(tot?dn/tot*100:0)+'%'}
+function buildSummary(){
+  var a=S.active,sets=0,vol=0,prs=[];
+  a.ex.forEach(function(e){
+    var done=e.sets.filter(function(s){return s.done});if(!done.length)return;
+    sets+=done.length;var work=done.filter(function(s){return !s.warm});
+    work.forEach(function(s){vol+=(Number(s.w)||0)*(Number(s.r)||0)});
+    if(work.length){var top=Math.max.apply(null,work.map(function(s){return Number(s.w)||0})),was=0;
+      S.ses.forEach(function(x){x.ex.forEach(function(y){if(y.id===e.id)y.sets.forEach(function(s){if(!s.warm)was=Math.max(was,Number(s.w)||0)})})});
+      if(was>0&&top>was)prs.push({n:e.n,w:top,was:was})}});
+  return {dur:Math.max(1,Math.round((Date.now()-a.start)/60000)),sets:sets,vol:vol,prs:prs}}
+function saveSession(note){
+  var a=S.active,ex=[];
+  a.ex.forEach(function(e){var ss=e.sets.filter(function(s){return s.done}).map(function(s){return {w:Number(s.w)||0,r:Number(s.r)||0,warm:!!s.warm}});
+    if(ss.length)ex.push({id:e.id,n:e.n,note:e.note||'',sets:ss})});
+  var s={id:uid(),t:new Date().toISOString(),key:a.key,name:'אימון '+a.key,dur:Math.max(1,Math.round((Date.now()-a.start)/60000)),note:note||'',ex:ex};
+  S.ses.push(s);sortSes();saveSes(s);S.active=null;saveActive();UI.exp=null;UI.sheet=null;go('home');toast('האימון נשמר')}
+function moveSwap(){
+  var sh=UI.sheet,nl=getL(sh.sel);if(!nl)return;
+  var entry={id:nl.id,sets:nl.sets,reps:nl.reps,rest:nl.rest,warm:false};
+  if(sh.scope==='plan'){var p=S.cfg.plan[sh.key];entry.warm=p[sh.i].warm;p[sh.i]=entry;saveCfg();UI.sheet={t:'plan',key:sh.key,edit:null};render();toast('התרגיל הוחלף');return}
+  var a=S.active,old=a.ex[sh.i];
+  if(old.sets.some(function(s){return s.done})){toast('אפשר להחליף רק לפני שסימנת סטים');return}
+  entry.warm=old.entry.warm;var ne=mkAct(entry,old.pi);if(!ne)return;
+  ne.note=old.note;a.ex[sh.i]=ne;
+  if(sh.perm){var pl=S.cfg.plan[a.key];if(pl[old.pi]&&pl[old.pi].id===old.id){pl[old.pi]=entry;saveCfg()}}
+  saveActive();UI.sheet=null;render();toast('התרגיל הוחלף')}
+function newDraft(L){return L?{n:L.n,prim:L.prim.slice(),sec:L.sec.slice(),eq:L.eq,sets:L.sets,reps:L.reps,rest:L.rest,note:L.note}:{n:'',prim:[],sec:[],eq:'db',sets:3,reps:'8-12',rest:90,note:''}}
+
+var ACT={
+ tab:function(el){go(el.dataset.t)},
+ start:function(el){startWorkout(el.dataset.k)},
+ homeKey:function(el){UI.homeKey=el.dataset.k;render()},
+ exp:function(el){var i=+el.dataset.i,cur=UI.exp==null?firstOpen():UI.exp;UI.exp=(cur===i)?-1:i;render()},
+ chk:function(el){
+   var a=S.active,i=+el.dataset.i,j=+el.dataset.j,e=a.ex[i],s=e.sets[j];unlockAudio();
+   var wI=$('input[data-i="'+i+'"][data-j="'+j+'"][data-f="w"]'),rI=$('input[data-i="'+i+'"][data-j="'+j+'"][data-f="r"]');
+   if(!s.done){if(wI)s.w=num(wI.value);if(rI)s.r=num(rI.value)}
+   s.done=!s.done;
+   if(s.done){
+     var last=j===e.sets.length-1||e.sets.slice(j+1).every(function(x){return x.done});
+     var isLastEx=i===a.ex.length-1;
+     if(last&&e.sets.every(function(x){return x.done})){UI.exp=isLastEx?i:i+1}
+     if(last&&isLastEx&&e.sets.every(function(x){return x.done})){a.rest=null;toast('סיימת את כל התרגילים. לחץ על "סיים אימון"')}
+     else if(S.cfg.settings.auto){
+       if(last&&e.sets.every(function(x){return x.done}))startRest('exercise',S.cfg.settings.exRest,i,j);
+       else startRest('sets',s.warm?S.cfg.settings.warmRest:e.entry.rest,i,j)}
+   }
+   saveActive();render()},
+ addset:function(){var a=S.active,i=UI.exp==null?firstOpen():UI.exp;if(i<0)i=firstOpen();var e=a.ex[i],l=e.sets[e.sets.length-1];e.sets.push({w:l.w,r:l.r,done:false,warm:false});e.entry.sets++;saveActive();render()},
+ rmset:function(el){var e=S.active.ex[+el.dataset.i];if(e.sets.length>1&&!e.sets[e.sets.length-1].done){e.sets.pop();e.entry.sets=Math.max(1,e.entry.sets-1);saveActive();render()}},
+ fillprev:function(el){var e=S.active.ex[+el.dataset.i],last=lastOf(e.id);if(!last){toast('אין ביצוע קודם לתרגיל הזה');return}
+   var wi=0;e.sets.forEach(function(s){if(s.done){if(!s.warm)wi++;return}
+     if(s.warm){if(last.warm[0]){s.w=last.warm[0].w;s.r=last.warm[0].r}}
+     else{var p=last.work[Math.min(wi,last.work.length-1)];if(p){s.w=p.w;s.r=p.r}wi++}});
+   saveActive();render()},
+ note:function(el){var i=+el.dataset.i;UI.sheet={t:'note',i:i,text:S.active.ex[i].note||''};render()},
+ notesave:function(){var tx=$('#noteTx');S.active.ex[UI.sheet.i].note=tx?tx.value.trim():'';UI.sheet=null;saveActive();render()},
+ quit:function(){confirmDlg('לצאת מהאימון? כל מה שסימנת באימון הזה יימחק.',function(){S.active=null;saveActive();UI.exp=null;UI.sheet=null;go('home')},'צא ומחק')},
+ finish:function(){
+   var sum=buildSummary();if(!sum.sets){toast('סמן לפחות סט אחד כדי לשמור');return}
+   UI.sheet={t:'finish',sum:sum};render()},
+ finsave:function(){var n=$('#finNote');saveSession(n?n.value.trim():'')},
+ /* rest */
+ rquick:function(el){var a=S.active,t=+el.dataset.s;unlockAudio();var i=UI.exp==null||UI.exp<0?firstOpen():UI.exp;startRest('sets',t||60,i,0);if(!t){a.rest.free=true;a.rest.end=0}saveActive();render()},
+ rmin:function(){S.active.rest.min=true;saveActive();render()},
+ rmax:function(){S.active.rest.min=false;saveActive();render()},
+ rskip:function(){S.active.rest=null;saveActive();render()},
+ rmode:function(el){var r=S.active.rest,m=el.dataset.m,e=S.active.ex[r.i],tot=m==='sets'?e.entry.rest:S.cfg.settings.exRest,now=Date.now();
+   r.mode=m;r.total=tot;r.t0=now;r.end=now+tot*1000;r.free=false;r.done=false;saveActive();render()},
+ radd:function(el){var r=S.active.rest,s=+el.dataset.s;if(r.free)return;r.end+=s*1000;r.total=Math.max(5,r.total+s);if(r.end<=Date.now()+1000)r.end=Date.now()+5000;r.done=false;saveActive();render()},
+ rpre:function(el){var r=S.active.rest,t=+el.dataset.s,now=Date.now();r.total=t;r.t0=now;r.end=now+t*1000;r.free=false;r.done=false;saveActive();render()},
+ rfocus:function(){var m=$('#mMin');if(m){m.focus();m.scrollIntoView({block:'center'})}},
+ rset:function(){var r=S.active.rest,mi=parseInt($('#mMin').value,10)||0,se=parseInt($('#mSec').value,10)||0,t=mi*60+se;if(t<1){toast('הכנס זמן מנוחה');return}
+   var now=Date.now();r.total=t;r.t0=now;r.end=now+t*1000;r.free=false;r.done=false;saveActive();render()},
+ rfree:function(){var r=S.active.rest,now=Date.now();r.free=!r.free;r.t0=now;r.done=false;if(!r.free){r.end=now+r.total*1000}saveActive();render()},
+ /* sheets */
+ shade:function(el,ev){if(ev.target===el){UI.sheet=null;render()}},
+ close:function(){UI.sheet=(UI.sheet&&UI.sheet.back)?UI.sheet.back:null;render()},
+ confirmok:function(){var f=UI.sheet.fn;UI.sheet=null;render();f()},
+ swap:function(el){var i=+el.dataset.i,e=S.active.ex[i];UI.sheet={t:'swap',scope:'active',i:i,cur:e.id,q:'',all:false,perm:false,sel:null};render()},
+ swall:function(el){UI.sheet.all=el.dataset.v==='1';UI.sheet.sel=null;render()},
+ swperm:function(el){UI.sheet.perm=el.dataset.v==='1';render()},
+ swpick:function(el){UI.sheet.sel=el.dataset.id;var l=$('#swlist');if(l)l.innerHTML=swapList(UI.sheet);var b=$('#swok');if(b)b.disabled=false},
+ swok:function(){moveSwap()},
+ /* library */
+ libview:function(el){UI.lib.view=el.dataset.v;render()},
+ libg:function(el){UI.lib.g=el.dataset.g;render()},
+ newex:function(){UI.sheet={t:'edit',id:null,d:newDraft(null)};render()},
+ editex:function(el){var L=getL(el.dataset.id);UI.sheet={t:'edit',id:L.id,d:newDraft(L)};render()},
+ addto:function(el){UI.sheet={t:'addto',id:el.dataset.id};render()},
+ addok:function(el){var L=getL(UI.sheet.id),k=el.dataset.k;S.cfg.plan[k].push({id:L.id,sets:L.sets,reps:L.reps,rest:L.rest,warm:false});saveCfg();UI.sheet=null;render();toast('נוסף לאימון '+k)},
+ dprim:function(el){var d=UI.sheet.d,v=el.dataset.v,i=d.prim.indexOf(v);if(i>=0)d.prim.splice(i,1);else{d.prim.push(v);var j=d.sec.indexOf(v);if(j>=0)d.sec.splice(j,1)}syncDraft();render()},
+ dsec:function(el){var d=UI.sheet.d,v=el.dataset.v,i=d.sec.indexOf(v);if(i>=0)d.sec.splice(i,1);else{d.sec.push(v);var j=d.prim.indexOf(v);if(j>=0)d.prim.splice(j,1)}syncDraft();render()},
+ deq:function(el){syncDraft();UI.sheet.d.eq=el.dataset.v;render()},
+ exsave:function(){
+   syncDraft();var sh=UI.sheet,d=sh.d;
+   if(!d.n.trim()){toast('הכנס שם לתרגיל');return}
+   if(!d.prim.length){toast('בחר לפחות שריר עיקרי אחד');return}
+   var o={n:d.n.trim(),prim:d.prim,sec:d.sec,eq:d.eq,sets:Math.max(1,parseInt(d.sets,10)||3),reps:String(d.reps||'8-12'),rest:Math.max(10,parseInt(d.rest,10)||90),note:d.note||''};
+   if(sh.id){var L=getL(sh.id);Object.assign(L,o)}else{o.id='c'+uid();S.cfg.lib.push(o)}
+   saveCfg();UI.sheet=null;render();toast('התרגיל נשמר')},
+ exdel:function(){var id=UI.sheet.id,L=getL(id);
+   confirmDlg('למחוק את '+L.n+' מהספרייה ומהתוכנית?',function(){
+     S.cfg.lib=S.cfg.lib.filter(function(x){return x.id!==id});['A','B'].forEach(function(k){S.cfg.plan[k]=S.cfg.plan[k].filter(function(e){return e.id!==id})});saveCfg();render();toast('התרגיל נמחק')},'מחק')},
+ /* plan */
+ plan:function(){UI.sheet={t:'plan',key:'A',edit:null};render()},
+ plkey:function(el){UI.sheet={t:'plan',key:el.dataset.k,edit:null};render()},
+ plup:function(el){var p=S.cfg.plan[UI.sheet.key],i=+el.dataset.i;if(i>0){var t=p[i];p[i]=p[i-1];p[i-1]=t;saveCfg();UI.sheet.edit=null;render()}},
+ pldn:function(el){var p=S.cfg.plan[UI.sheet.key],i=+el.dataset.i;if(i<p.length-1){var t=p[i];p[i]=p[i+1];p[i+1]=t;saveCfg();UI.sheet.edit=null;render()}},
+ pled:function(el){var i=+el.dataset.i,e=S.cfg.plan[UI.sheet.key][i];UI.sheet.edit=i;UI.sheet.d={sets:e.sets,reps:e.reps,rest:e.rest,warm:e.warm};render()},
+ plcancel:function(){UI.sheet.edit=null;render()},
+ ewarm:function(){UI.sheet.d.warm=!UI.sheet.d.warm;render()},
+ plsave:function(){var sh=UI.sheet,e=S.cfg.plan[sh.key][sh.edit],d=sh.d;e.sets=Math.max(1,parseInt(d.sets,10)||e.sets);e.reps=String(d.reps||e.reps);e.rest=Math.max(10,parseInt(d.rest,10)||e.rest);e.warm=!!d.warm;saveCfg();sh.edit=null;render();toast('נשמר')},
+ plrm:function(el){var sh=UI.sheet,i=+el.dataset.i,p=S.cfg.plan[sh.key];if(p.length<=1){toast('חייב להישאר לפחות תרגיל אחד');return}
+   var L=getL(p[i].id),k=sh.key,keep={t:'plan',key:k,edit:null};
+   UI.sheet={t:'confirm',msg:'להסיר את '+(L?L.n:'התרגיל')+' מאימון '+k+'?',ok:'הסר',fn:function(){S.cfg.plan[k].splice(i,1);saveCfg();UI.sheet=keep;render()}};render()},
+ plsw:function(el){var sh=UI.sheet,i=+el.dataset.i;UI.sheet={t:'swap',scope:'plan',key:sh.key,i:i,cur:S.cfg.plan[sh.key][i].id,q:'',all:false,perm:true,sel:null};render()},
+ pladd:function(){UI.sheet={t:'pick',key:UI.sheet.key,q:'',g:'all'};render()},
+ pkg:function(el){UI.sheet.g=el.dataset.g;render()},
+ pkadd:function(el){var sh=UI.sheet,L=getL(el.dataset.id);S.cfg.plan[sh.key].push({id:L.id,sets:L.sets,reps:L.reps,rest:L.rest,warm:false});saveCfg();UI.sheet={t:'plan',key:sh.key,edit:null};render();toast('נוסף לאימון '+sh.key)},
+ pickclose:function(){UI.sheet={t:'plan',key:UI.sheet.key,edit:null};render()},
+ /* progress */
+ pseg:function(el){UI.prog.seg=el.dataset.s;render()},
+ pmetric:function(el){UI.prog.metric=el.dataset.m;render()},
+ pmus:function(el){UI.prog.mus=el.dataset.m;render()},
+ addbody:function(){var v=num($('#bodyKg').value);if(v===''||v<20||v>300){toast('הכנס משקל תקין בק״ג');return}
+   var d=dkey(new Date()),b=S.cfg.body.filter(function(x){return x.d!==d});b.push({d:d,kg:v});S.cfg.body=b;saveCfg();render();toast('השקילה נשמרה')},
+ delbody:function(el){S.cfg.body=S.cfg.body.filter(function(x){return x.d!==el.dataset.d});saveCfg();render()},
+ delses:function(el){var id=el.dataset.id;confirmDlg('למחוק את האימון מהיומן?',function(){S.ses=S.ses.filter(function(x){return x.id!==id});delSes(id);render();toast('האימון נמחק')},'מחק')},
+ /* more */
+ tauto:function(){S.cfg.settings.auto=!S.cfg.settings.auto;saveCfg();render()},
+ tsound:function(){S.cfg.settings.sound=!S.cfg.settings.sound;saveCfg();render()},
+ theme:function(el){S.cfg.settings.theme=el.dataset.t;saveCfg();render()},
+ demo:function(){demoData();render();toast('נטענו 12 אימוני דוגמה')},
+ undemo:function(){S.ses.filter(function(s){return s.demo}).forEach(function(s){delSes(s.id)});S.ses=S.ses.filter(function(s){return !s.demo});lsWrite();render();toast('נתוני הדוגמה נמחקו')},
+ reset:function(){confirmDlg('למחוק את כל האימונים, השקילות וההגדרות? אי אפשר לשחזר.',function(){
+   S.ses.forEach(function(s){delSes(s.id)});S.ses=[];S.active=null;S.cfg=normCfg();saveCfg();saveActive();UI.sheet=null;go('home');toast('הכל נמחק')},'מחק הכל')},
+ export:function(){
+   var data=JSON.stringify({cfg:S.cfg,ses:S.ses},null,1);
+   if(!DL){fileExport(data);return}
+   DL.save({filename:'גיבוי-אימונים-'+dkey(new Date())+'.json',data:data}).then(function(){toast('קובץ הגיבוי נשמר')},function(e){
+     if(e&&e.code==='declined')return;
+     UI.sheet={t:'export'};render()})},
+ expText:function(){UI.sheet={t:'export'};render()},
+ copyexp:function(){var tx=$('#expTx');try{navigator.clipboard.writeText(tx.value).then(function(){toast('הועתק')},function(){tx.select();toast('סמן והעתק ידנית')})}catch(e){tx.select();toast('סמן והעתק ידנית')}},
+ import:function(){UI.sheet={t:'import'};render()},
+ impok:function(){var tx=$('#impTx').value;try{var o=JSON.parse(tx);if(!o||!o.cfg||!Array.isArray(o.ses))throw 0;
+   S.cfg=normCfg(o.cfg);S.ses=o.ses;sortSes();saveCfg();S.ses.forEach(saveSes);UI.sheet=null;go('home');toast('הגיבוי נטען')}catch(e){toast('הטקסט אינו גיבוי תקין')}}
+};
+function syncDraft(){var sh=UI.sheet;if(!sh||sh.t!=='edit')return;var d=sh.d,g=function(id){var e=$('#'+id);return e?e.value:null};
+  var v;if((v=g('dN'))!=null)d.n=v;if((v=g('dS'))!=null)d.sets=v;if((v=g('dR'))!=null)d.reps=v;if((v=g('dRe'))!=null)d.rest=v;if((v=g('dNote'))!=null)d.note=v}
+var BIND={
+ set:function(t){var e=S.active.ex[+t.dataset.i],s=e.sets[+t.dataset.j],f=t.dataset.f;s[f]=num(t.value);if(f==='r'&&s[f]!=='')s[f]=Math.round(s[f]);saveActive()},
+ libq:function(t){UI.lib.q=t.value;var l=$('#liblist');if(l)l.innerHTML=libList(UI.lib)},
+ swq:function(t){UI.sheet.q=t.value;var l=$('#swlist');if(l)l.innerHTML=swapList(UI.sheet)},
+ pkq:function(t){UI.sheet.q=t.value;var l=$('#pklist');if(l)l.innerHTML=pickList(UI.sheet)},
+ pex:function(t){UI.prog.exId=t.value;render()},
+ dn:function(t){UI.sheet.d.n=t.value},dsets:function(t){UI.sheet.d.sets=t.value},dreps:function(t){UI.sheet.d.reps=t.value},drest:function(t){UI.sheet.d.rest=t.value},dnote:function(t){UI.sheet.d.note=t.value},
+ esets:function(t){UI.sheet.d.sets=t.value},ereps:function(t){UI.sheet.d.reps=t.value},erest:function(t){UI.sheet.d.rest=t.value},
+ spre:function(t){var v=parseInt(t.value,10);if(v>=5&&v<=900){S.cfg.settings.presets[+t.dataset.i]=v;saveCfg()}},
+ sex:function(t){var v=parseInt(t.value,10);if(v>=10&&v<=900){S.cfg.settings.exRest=v;saveCfg()}},
+ sgoal:function(t){var v=parseInt(t.value,10);if(v>=1&&v<=7){S.cfg.settings.goal=v;saveCfg()}}
+};
+document.addEventListener('click',function(ev){
+  var el=ev.target.closest('[data-act]');if(!el)return;
+  var f=ACT[el.dataset.act];if(!f)return;
+  if(el.dataset.act==='shade'&&ev.target!==el)return;
+  f(el,ev)});
+document.addEventListener('input',function(ev){var t=ev.target,b=t.dataset&&t.dataset.bind;if(b&&BIND[b]){BIND[b](t);if(b==='set')recalcHdr()}});
+document.addEventListener('change',function(ev){var t=ev.target;if(t.dataset&&t.dataset.bind==='set')recalcHdr();
+  if(t.id==='impFile'&&t.files&&t.files[0]){var fr=new FileReader();fr.onload=function(){var tx=$('#impTx');if(tx)tx.value=String(fr.result||'');toast('הקובץ נטען. לחץ "טען"')};fr.readAsText(t.files[0])}});
+
+/* ================= boot ================= */
+initLocal();
+applyTheme();
+render();
+setInterval(tickRest,250);
+setInterval(tickEl,1000);
+initDb();
+})();
+</script>
+</body>
+</html>
