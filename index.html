@@ -911,6 +911,7 @@ var ACT={
  copyexp:function(){var tx=$('#expTx');try{navigator.clipboard.writeText(tx.value).then(function(){toast('הועתק')},function(){tx.select();toast('סמן והעתק ידנית')})}catch(e){tx.select();toast('סמן והעתק ידנית')}},
  import:function(){UI.sheet={t:'import'};render()},
  impok:function(){var tx=$('#impTx').value;try{var o=JSON.parse(tx);if(!o||!o.cfg||!Array.isArray(o.ses))throw 0;
+   if(S.ses.length)fileExport(JSON.stringify({cfg:S.cfg,ses:S.ses},null,1));/* 15.12.2026: עותק של היומן הקיים לפני ההחלפה */
    S.cfg=normCfg(o.cfg);S.ses=o.ses;sortSes();saveCfg();S.ses.forEach(saveSes);UI.sheet=null;go('home');toast('הגיבוי נטען')}catch(e){toast('הטקסט אינו גיבוי תקין')}}
 };
 function syncDraft(){var sh=UI.sheet;if(!sh||sh.t!=='edit')return;var d=sh.d,g=function(id){var e=$('#'+id);return e?e.value:null};
